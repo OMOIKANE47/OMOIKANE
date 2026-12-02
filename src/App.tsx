@@ -264,7 +264,7 @@ export default function App() {
       <div ref={mainRef} className="relative z-10 bg-ink" style={{ marginBottom: footH }}>
       {/* HERO */}
       <section id="top" className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <img ref={img} src="/athena.png" alt="Athena" className="absolute inset-0 h-full w-full object-cover object-[65%_center] opacity-90 will-change-transform" />
+        <img ref={img} src={`${import.meta.env.BASE_URL}athena.png`} alt="Athena" className="absolute inset-0 h-full w-full object-cover object-[65%_center] opacity-90 will-change-transform" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/30" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/20 to-transparent" />
         <div ref={copy} className="relative mx-auto grid w-full max-w-[1440px] grid-cols-12 gap-x-6 gap-y-10 px-5 pb-12 pt-44 will-change-transform md:px-8 md:pb-16">
@@ -381,7 +381,7 @@ export default function App() {
       {/* CONTACT — curtain reveal footer */}
       <footer ref={footRef} id="contact" className="relative overflow-hidden bg-L1 md:fixed md:inset-x-0 md:bottom-0 md:z-0 md:flex md:min-h-dvh md:flex-col">
         <div className="absolute inset-0">
-          <img ref={footImg} src="/footer-athena.png" alt="" className="absolute inset-0 h-full w-full object-cover object-center will-change-transform" />
+          <img ref={footImg} src={`${import.meta.env.BASE_URL}footer-athena.png`} alt="" className="absolute inset-0 h-full w-full object-cover object-center will-change-transform" />
           <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/10 to-ink/80" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/30 to-transparent" />
         </div>
