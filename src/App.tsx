@@ -152,6 +152,11 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const art = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    // The browser may resolve the initial fragment before React mounts.
+    const target = document.getElementById(location.hash.slice(1))
+    if (target) {
+      target.scrollIntoView({ behavior: 'instant' })
+    }
     const sections = document.querySelectorAll('section[id], footer[id]')
     const update = () => {
       const max = document.documentElement.scrollHeight - innerHeight
