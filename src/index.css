@@ -57,17 +57,11 @@
   .marquee, .hero-img, .flow::after, .caret { animation: none; }
 }
 
-.hd { display: inline-block; transform: none; transition: transform 1.1s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d,0ms); }
-.rv.in .hd { transform: none; }
 .spot { background-image: radial-gradient(320px circle at var(--sx,-999px) var(--sy,-999px), rgba(207,164,92,.16), transparent 70%); }
 .btn { transition: transform .35s cubic-bezier(.2,.7,.2,1), background .3s, border-color .3s; }
 .btn:hover { transform: none; }
 html { scroll-padding-top: 80px; }
 
-/* diagram plates: staggered entrance once scrolled into view */
-.plate .rise { opacity: 0; transform: translateY(14px); transition: opacity 1s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform 1s cubic-bezier(.2,.7,.2,1) var(--d, 0ms); }
-.plate.live .rise { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .plate .rise { opacity: 1; transform: none; transition: none; } }
 header, .rail, .actions, .brand, header nav, .role, .available, .actions a {
   display:flex; align-items:center;
 }
@@ -86,12 +80,12 @@ header nav a:hover, header nav a[aria-current], .rail a:hover { color:var(--colo
 header button { display:none }
 .available { gap:10px; font-size:13px }
 .available i { width:6px; height:6px; background:#dbb87d; transform:rotate(45deg) }
-#top { min-height:100svh; position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(110deg,#100a09,#26070e); padding:130px 7% 120px; display:flex; align-items:center; color:#fffaf6 }
+.heroPanel { min-height:100svh; position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(110deg,#100a09,#26070e); padding:130px 7% 120px; display:flex; align-items:center; color:#fffaf6 }
 .art { position:absolute; inset:-5% -7% -5% 29%; z-index:-1; transform:translate(var(--x,0), var(--y,0)); transition:transform 1s ease-out; mask-image:linear-gradient(90deg, transparent, black 37%) }
 .art img { width:100%; height:100%; object-fit:cover; object-position:46% center; filter:brightness(1.13) }
 .art img.loaded { animation:focus 2.6s cubic-bezier(.15,.65,.25,1) }
 @keyframes focus { from { transform:scale(1.13); opacity:.12 } }
-#top::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 71%, #0c0908); z-index:-1 }
+.heroPanel::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 71%, #0c0908); z-index:-1 }
 .role,.rail { font:500 12px var(--font-mono); text-transform:uppercase; letter-spacing:.14em }
 .role { gap:16px; letter-spacing:.22em; color:#d9b677; font-size:11px }
 .role::before { content:''; width:46px; height:1px; background:currentColor }
@@ -109,9 +103,6 @@ h1 b { font-weight:400 }
 .rail span { animation:nudge 1.8s ease-in-out infinite alternate }
 @keyframes nudge { to { transform:translateY(5px) } }
 
-.reveal.entered { animation:fade .7s ease-out var(--d) backwards }
-.reveal:not(.entered) .hd { animation-play-state:paused }
-main section:not(#top), footer>div.relative { padding-inline:6%; max-width:1680px }
 main section { scroll-margin-top:12px }
 main p { font-size:15px }
 main h3 { line-height:1.12; overflow-wrap:anywhere }
@@ -131,7 +122,7 @@ main h3 { line-height:1.12; overflow-wrap:anywhere }
   .actions a { padding-inline:16px; gap:12px }
 }
 @media(max-width:700px) {
-  #top { align-items:end; padding: max(34svh,235px) 6% 106px }
+  .heroPanel { align-items:end; padding: max(34svh,235px) 6% 106px }
   .art { inset:0 -4% auto; height:72%; mask-image:linear-gradient(black 50%,transparent 98%) }
   .art img { object-position:51% center; filter:brightness(1.1) }
   .intro { width:100% }

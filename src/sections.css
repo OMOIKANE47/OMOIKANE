@@ -1,7 +1,6 @@
 header:has(.progress[data-scrolled]) { background:#0c0908ed; backdrop-filter:blur(16px) }
 button { cursor:pointer }
 main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
-main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
 .disciplines h3 { font-size:clamp(30px,2.5vw,45px) }
 .disciplines .cell { border-top:1px solid #dcb77144 }
 .contactIntro h2 { color:#f5e6cf }
@@ -36,10 +35,13 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
   transform:perspective(750px) rotateY(var(--tilt,0deg)) rotateX(var(--pitch,0deg));
   transition:transform .65s ease-out;
 }
-.orbit { animation:orbit 120s linear infinite }
+.glint { animation:shimmer 4s ease-in-out infinite alternate }
+@keyframes shimmer { from { opacity:.15 } to { opacity:1 } }
+.slice { animation:slice 5s ease-in-out infinite alternate }
+@keyframes slice { from { transform:translateY(-108px) } to { transform:translateY(108px) } }
 .wave { animation:wave 4s ease-in-out infinite alternate }
-@keyframes orbit { to { transform:rotate(360deg) } }
-@keyframes wave { from { transform:scaleY(.5) } to { transform:scaleY(.91) } }
+
+@keyframes wave { from { transform:scaleY(.58) } to { transform:scaleY(1.05) } }
 .edition { color:#dcbd89; font-size:11px; letter-spacing:.24em; text-transform:uppercase }
 .material { color:#cbbda4; letter-spacing:.08em }
 .material:not(:last-child)::after { content:'·'; padding-left:8px; color:#d5b678 }
@@ -52,16 +54,15 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
 .skillLine span { font-size:12px; padding:6px 0; transition:background .3s,transform .3s }
 .skillLine span:hover { transform:translateY(-4px); color:#ebc886 }
 
-#contact { --wine:#3b0814; position:relative; color:white; isolation:isolate; overflow:clip; background:var(--wine) }
+#contact { --wine:#3b0814; position:relative; color:white; isolation:isolate; background:var(--wine) }
 .invitation { min-height:78svh; display:flex; align-items:center; position:relative; padding:100px 8% 60px; isolation:isolate; overflow:clip }
 .portrait {
-  position:absolute; width:min(42vw,68svh); right:9%; color:#d5ae6a;
-  filter:drop-shadow(0 16px 30px #11040799);
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:78% 24%; z-index:-2;
 }
-.portrait svg { width:100%; transition:scale 1s ease }
-.portrait:hover svg { scale:1.04 }
-.engraving { animation:orbit 120s linear infinite }
-.invitation { background:radial-gradient(ellipse at 70% 55%,#6b172c66,transparent 58%),linear-gradient(#0c0908,var(--wine)) }
+.invitation::before {
+  content:''; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(to bottom,#0c0908,transparent 15%,transparent 68%,var(--wine)),linear-gradient(90deg,#13080988,transparent 65%);
+}
 #contact::before { content:''; position:absolute; inset:0; pointer-events:none; z-index:1; mix-blend-mode:screen; background:radial-gradient(360px circle at var(--sx,-999px) var(--sy,-999px),#cb974431,transparent) }
 .contactIntro { max-width:50%; font-size:13px }
 .contactIntro h2 { margin:26px 0; font-size:7vw; line-height:1.08; letter-spacing:-.02em }
@@ -69,7 +70,7 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
 .contactIntro a { display:inline-flex; gap:36px; align-items:center; margin-top:32px; border-radius:1px; background:#dbbd84; color:#41000e; font-weight:800; font-size:16px; padding:14px 22px }
 .contactIntro a:hover { transform:translateY(-5px) }
 .directory { position:relative; margin-top:-3px; padding:0 8%; background:linear-gradient(var(--wine),#15080a) }
-.signature { display:flex; justify-content:space-between; color:#ebc88e54; font:400 8.7vw/1.28 var(--font-display); letter-spacing:-.02em; user-select:none }
+.signature { overflow:clip; display:flex; justify-content:space-between; color:#ebc88e54; font:400 8.7vw/1.28 var(--font-display); letter-spacing:-.02em; user-select:none }
 .signature span { white-space:pre; transition:color .45s,translate .45s }
 .signature span:hover { color:#ffe6b8bf; translate:0 -8% }
 .columns { display:grid; grid-template-columns:1.2fr 1.6fr .7fr .6fr; gap:4vw; padding:0 0 8vw; font-weight:550; line-height:2.1 }
@@ -93,7 +94,9 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
   .position { gap:15px }
   .skillLine span { font-size:10px; padding:6px 0 }
   .invitation { align-items:end; min-height:78svh; padding:42svh 6% 40px }
-  .portrait { top:8%; width:min(65vw,34svh); right:auto; left:50%; translate:-50% 0 }
+  .portrait { height:65%; object-position:88% 24% }
+  .invitation::before { background:linear-gradient(#0c0908,transparent 12%,transparent 36%,var(--wine) 64%) }
+  .invitation { background:var(--wine); padding-top:46svh }
   .contactIntro { max-width:100% }
   .contactIntro h2 { font-size:13vw; margin:14px 0 }
   .contactIntro p { font-size:15px }
@@ -109,21 +112,92 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
   .columns>div>div { gap:6px }
   .columns { font-size:13px }
 }
-@media(prefers-reduced-motion:no-preference){
-  .reveal:not(.entered):not(:focus-within) { opacity:0 }
-  .reveal.entered { animation:arrive .85s cubic-bezier(.16,.76,.22,1) var(--d) backwards }
-  @keyframes arrive { from { opacity:0; transform:translateY(36px) } }
+/* A section's top edge is the shared scroll position for both surfaces. */
+#top, .chapter { position:relative; isolation:isolate }
+#top,.chapterBody { overflow:clip }
+.chapter { --paper:#0e0a09; background:var(--paper) }
+#practice, #experience { --paper:#190c0e }
+.sheet {
+  position:relative;
+  background:linear-gradient(var(--paper),transparent 180px),radial-gradient(ellipse 75vw 65vh at 50% 0%, #60132955, transparent),var(--paper);
+}
+.chapterBody { max-width:1680px; margin:auto; padding:clamp(90px,9vw,156px) 6% clamp(65px,8vw,135px) }
+#work .chapterBody { padding-bottom:40px }
+.chapterTitle { position:relative }
+.seam {
+  position:absolute; z-index:1; top:0; left:0; width:100%;
+  display:grid; place-items:center; color:#d5b479; pointer-events:none;
+}
+.seam svg { width:clamp(44px,4.2vw,72px); background:#230c11; border-radius:50%; translate:0 -1px }
+.seam::before,.seam::after {
+  content:''; position:absolute; width:min(46%,calc(50% - 36px)); height:1px;
+  background:linear-gradient(90deg,transparent,#a07343 65%,#eed296);
+  left:0; transform-origin:right;
+}
+.seam::after { left:auto; right:0; transform-origin:left; background:linear-gradient(90deg,#eed296,#a07343 35%,transparent) }
+#contact .seam { background:linear-gradient(#0c0908,transparent) }
+@media(max-width:850px) {
+  .seam::before,.seam::after { width:calc(50% - 32px) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #top,.chapter,#contact { --enter:1; --leave:0; --arrival:clamp(0,calc(var(--enter) * 1.65),1) }
+  /* The incoming edge arches above the previous surface and settles flat. */
+  .chapter, #contact {
+    --arch:calc(min(10svh,8vw) * sin(var(--enter) * 180deg));
+  }
+  .chapter::before,#contact::after {
+    content:''; position:absolute; inset:auto 0 calc(100% - 1px);
+    height:calc(var(--arch) + 1px); border-radius:50% 50% 0 0 / 100% 100% 0 0;
+    background:var(--paper,#0c0908); pointer-events:none;
+  }
+  .seam { translate:0 calc(-.6 * var(--arch)) }
+  #contact .seam { background:none }
+  .heroPanel {
+    transform:translateY(calc(53svh * var(--leave))) scale(calc(1 - .075 * var(--leave)));
+    opacity:calc(1 - var(--leave) * .85);
+  }
+  .art img { scale:calc(1 + .26 * var(--leave)); transform-origin:50% 42% }
+  .intro {
+    translate:0 calc(-20svh * var(--leave));
+    opacity:clamp(0,calc(1.1 - var(--leave) * 1.7),1);
+  }
+  .rail { translate:0 calc(-53svh * var(--leave)); opacity:calc(1 - 5 * var(--leave)) }
+  .rail:focus-within,.intro:focus-within { opacity:1 }
+  .sheet {
+    transform-origin:50% 100%;
+    transform:translateY(calc(var(--leave) * 22svh)) scale(calc(1 - .04 * var(--leave)));
+    opacity:calc(1 - .52 * var(--leave));
+  }
+  .seam::before,.seam::after { scale:var(--arrival) 1 }
+  .seam svg { scale:calc(.58 + var(--arrival) * .42) }
+  .compass { transform-origin:0 0; rotate:calc((var(--arrival) - 1) * 135deg) }
+  .chapterTitle,.contactIntro {
+    translate:calc((var(--arrival) - 1) * 6vw) calc((1 - var(--arrival)) * 8svh);
+  }
+  .chapterTitle + * { opacity:calc(.45 + .55 * var(--arrival)) }
+  .portrait { transform-origin:76% 34%; scale:calc(1.32 - .32 * var(--enter)) }
   @supports (animation-timeline:view()) {
-    .illustration,.portrait,.signature span,.position.reveal.entered,.skillLine.reveal.entered {
-      animation:artIn linear both; animation-timeline:view(); animation-range:entry 0% entry 75%;
+    .signature span {
+      animation:lift linear both; animation-timeline:view(); animation-range-end:entry 100%;
     }
-    .portrait { animation-name:drift; animation-range:entry 0% exit 100% }
-    .signature span { animation-name:lift; animation-range-end:entry 100% }
-    .position.reveal.entered,.skillLine.reveal.entered { animation-name:slide; animation-range:entry 0% cover 25% }
-    @keyframes artIn { from { clip-path:inset(12% 18% round 0px); opacity:.25 } to { clip-path:inset(0 round 0px); opacity:1 } }
-    @keyframes drift { from { transform:translateY(-8%) rotate(-12deg) scale(.91) } to { transform:translateY(5%) rotate(5deg) } }
-    @keyframes lift { from { transform:translateY(65%); opacity:0 } }
-    @keyframes slide { from { transform:translateX(-4%); opacity:0 } }
+    @keyframes lift { from { transform:translateY(80%); opacity:0 } }
+    .illustration { view-timeline-name:--cover }
+    .illustration svg > .dial {
+      transform-origin:0 0; animation:wind linear both; animation-timeline:--cover; animation-range:cover 0% cover 100%;
+    }
+    @keyframes wind { from { rotate:-55deg } to { rotate:55deg } }
   }
 }
-@media(prefers-reduced-motion:reduce){ .illustration svg,.signature span:hover { transform:none; translate:none } }
+@media(prefers-reduced-motion:reduce) {
+  .illustration svg,.signature span:hover { transform:none; translate:none }
+}
+.plate { margin-top:40px; background:#100b0b; border:1px solid #d5af6a45 }
+.plate figcaption,.notes { padding:clamp(16px,2.2vw,40px) }
+.plate figcaption { color:#f6edda; font:400 clamp(22px,2.3vw,40px) var(--font-display) }
+.plate svg { width:100%; display:block }
+.notes { display:grid; gap:3vw; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid #d5af6a45 }
+.notes h5 { margin-bottom:10px; font-size:17px; color:#dfbe83 }
+@media(max-width:899px) {
+  .notes { grid-template-columns:1fr; gap:22px }
+  .plate svg { max-width:440px; margin:auto }
+}

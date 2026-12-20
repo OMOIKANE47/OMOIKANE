@@ -1,46 +1,50 @@
 import { ProjectArt } from './ProjectArt'
 import { useEffect, useRef, useState } from 'react'
-import { buildProjectSvg } from './workGraphic'
+import { buildProjectSvg, plans, type ProjectKind } from './workGraphic'
 
 const mono = 'font-mono uppercase tracking-[0.1em]'
 const D = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
 
-function useIn<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, { threshold: 0, rootMargin: '0px 0px -5% 0px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return [ref, on] as const
+// Keep the anchor itself stationary. Only its inner surface moves.
+function Chapter({ id, children }: { id: string; children: React.ReactNode }) {
+  return <section id={id} className="chapter">
+    <div className="sheet">
+      <Seam />
+      <div className="chapterBody">{children}</div>
+    </div>
+  </section>
 }
 
+function Seam() {
+  return <div className="seam" aria-hidden="true">
+    <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor">
+      <circle r="46" strokeDasharray="1 3.014" strokeWidth="5" />
+      <circle r="40" />
+      <g className="compass">
+        {[0,45,90,135].map(angle => <path key={angle} transform={`rotate(${angle})`} d="M0 -36 5 0 0 36 -5 0Z" fill="currentColor" />)}
+        <circle r="6" fill="#430f1a" />
+      </g>
+    </svg>
+  </div>
+}
 
 function spot(e: React.MouseEvent<HTMLElement>) {
   const el = e.currentTarget, r = el.getBoundingClientRect()
   el.style.setProperty('--sx', `${e.clientX - r.left}px`); el.style.setProperty('--sy', `${e.clientY - r.top}px`)
 }
-function Rv({ children, className = '', d = 0 }: { children: React.ReactNode; d?: number; className?: string }) {
-  const [ref, visible] = useIn<HTMLDivElement>()
-  return <div ref={ref} style={D(d)} className={`reveal ${visible ? 'entered' : ''} ${className}`}>{children}</div>
-}
-
 function Pill({ children }: { children: React.ReactNode }) {
   return <span className={`${mono} inline-block material text-[11px] text-fg/80 transition-colors hover:border-glow hover:text-fg`}>{children}</span>
 }
 
 function Head({ k, title, note }: { k: string; title: string; note?: string }) {
   return (
-    <Rv className="mb-12 md:mb-16">
+    <div className="chapterTitle mb-12 md:mb-16">
       <div className={`${mono} mb-5 flex items-center gap-3 text-[11px] text-glow`}><span>{k}</span><span className="h-px w-12 bg-line" /></div>
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <h2 className="text-5xl text-fg md:text-[72px]">{title.split(" ").map((w, i) => <span key={i} className="mask mr-[.25em]"><span className="hd" style={D(i * 90)}>{w}</span></span>)}</h2>
+        <h2 className="text-fg">{title}</h2>
         {note && <p className="max-w-sm text-[13px]">{note}</p>}
       </div>
-    </Rv>
+    </div>
   )
 }
 
@@ -62,13 +66,13 @@ function Diagram({ nodes, fig, hot }: { nodes: string[]; fig: string; hot: numbe
 }
 
 type Status = 'Complete' | 'In process' | 'Retired'
-function Project(p: { art: 'story' | 'virtuoso' | 'mri'; status: Status; n: string; title: string; sub: string; nodes: string[]; problem: string; craft: string; outcome: string; stack: string[]; hot?: number[] }) {
+function Project(p: { art: ProjectKind; status: Status; n: string; title: string; sub: string; nodes: string[]; problem: string; craft: string; outcome: string; stack: string[]; hot?: number[] }) {
   const [expanded, setExpanded] = useState(false)
   return (
     <article className="project">
       <div className="projectFace">
         <ProjectArt kind={p.art} />
-        <Rv className="projectInfo">
+        <div className="projectInfo">
           <div className="edition">Study {["I","II","III"][Number(p.n)-1]} &nbsp; · &nbsp; {p.status}</div>
           <h3>{p.title}</h3>
           <p>{p.outcome}</p>
@@ -76,7 +80,7 @@ function Project(p: { art: 'story' | 'virtuoso' | 'mri'; status: Status; n: stri
           <button aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
             {expanded ? 'Close case study' : 'Explore case study'} <span aria-hidden="true">+</span>
           </button>
-        </Rv>
+        </div>
       </div>
       <div className={'faq-body' + (expanded ? ' open' : '')} id={p.art} inert={!expanded}>
         <div className="overflow-hidden">
@@ -88,7 +92,7 @@ function Project(p: { art: 'story' | 'virtuoso' | 'mri'; status: Status; n: stri
             </div>
             <Diagram nodes={p.nodes} fig={`FIG. 0${p.n}`} hot={p.hot ?? [1, 2, 3]} />
           </div>
-          {expanded && p.art !== 'mri' && <DiagramPlate which={p.art} label={p.title + ' architecture'} />}
+          {expanded && <DiagramPlate which={p.art} label={p.title + ' architecture'} />}
         </div>
       </div>
     </article>
@@ -117,7 +121,8 @@ const matrix = [
   ['ML / AI Specialties', ['ML Algorithms', 'LLM Fine-Tuning', 'Reinforcement Learning', 'Prompt Engineering']],
 ] as const
 
-function DiagramPlate({ which, label }: { which: 'virtuoso' | 'story'; label: string }) {
+function DiagramPlate({ which, label }: { which: ProjectKind; label: string }) {
+  const notes = plans[which].notes
   const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 900px)').matches)
   useEffect(() => {
     const mq = matchMedia('(min-width: 900px)')
@@ -125,11 +130,14 @@ function DiagramPlate({ which, label }: { which: 'virtuoso' | 'story'; label: st
     mq.addEventListener('change', f)
     return () => mq.removeEventListener('change', f)
   }, [])
-  const [ref, live] = useIn<HTMLDivElement>()
   return (
-    <div ref={ref} className={`plate relative overflow-x-auto rounded-sm border border-line bg-[#06060a] ${live ? 'live' : ''}`} aria-label={label}>
-      <div className="min-w-[600px] [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: buildProjectSvg(which, wide ? 'wide' : 'narrow') }} />
-    </div>
+    <figure className="plate">
+      <figcaption>{label}</figcaption>
+      <div dangerouslySetInnerHTML={{ __html: buildProjectSvg(which, wide ? 'wide' : 'narrow') }} />
+      {notes.length > 0 && <div className="notes">
+        {notes.map(([heading, detail]) => <div key={heading}><h5>{heading}</h5><p>{detail}</p></div>)}
+      </div>}
+    </figure>
   )
 }
 
@@ -153,18 +161,29 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const art = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const sections = document.querySelectorAll('section[id], footer[id]')
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('section[id], footer[id]'))
+    const last = sections.map(() => -1)
     const update = () => {
-      const max = document.documentElement.scrollHeight - innerHeight
-      if (progress.current) {
-        progress.current.style.transform = `scaleX(${scrollY / Math.max(1, max)})`
-        progress.current.toggleAttribute('data-scrolled', scrollY > 24)
-      }
+      const height = innerHeight
+      const max = document.documentElement.scrollHeight - height
+      const scroll = window.scrollY
+      // Read all geometry before writing styles. Each boundary controls both neighbours.
+      const offsets = sections.map(section => section.getBoundingClientRect().top)
       let current = 'top'
-      sections.forEach(section => {
-        if (section.getBoundingClientRect().top <= innerHeight * .42) current = section.id
+      if (progress.current) {
+        progress.current.style.transform = `scaleX(${scroll / Math.max(1, max)})`
+        progress.current.toggleAttribute('data-scrolled', scroll > 24)
+      }
+      offsets.forEach((top, index) => {
+        if (top <= height * .42) current = sections[index].id
+        if (!index) return
+        const fraction = Math.min(1, Math.max(0, 1 - top / height))
+        if (last[index] === fraction) return
+        last[index] = fraction
+        sections[index].style.setProperty('--enter', String(fraction))
+        sections[index - 1].style.setProperty('--leave', String(fraction))
       })
-      setActive(scrollY >= max - 2 ? 'contact' : current)
+      setActive(scroll >= max - 2 ? 'contact' : current)
     }
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
@@ -199,7 +218,8 @@ export default function App() {
       </header>
 
       <main onClick={() => setOpen(false)}>
-        <section id="top" onPointerMove={e => {
+        <section id="top">
+        <div className="heroPanel" onPointerMove={e => {
           if (e.pointerType === 'mouse' && art.current) {
             art.current.style.setProperty('--x', `${(e.clientX / innerWidth - .5) * -24}px`)
             art.current.style.setProperty('--y', `${(e.clientY / innerHeight - .5) * -16}px`)
@@ -225,26 +245,27 @@ export default function App() {
             <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
             <a href="#practice">Scroll to explore <span>↓</span></a>
           </div>
+        </div>
         </section>
 
       {/* FEATURES */}
-      <section id="practice" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-36">
+      <Chapter id="practice">
         <Head k="I   /   Practice" title="My practice" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
         <div className="disciplines">
-          {feats.map(([k, t, d], i) => (
-            <Rv key={k} d={i * 70} className="bg-ink">
+          {feats.map(([k, t, d]) => (
+            <div key={k} className="bg-ink">
               <div onMouseMove={spot} className="cell h-full p-7 md:p-9">
                 <div className={`${mono} text-[11px] text-glow`}>{k}</div>
                 <h3 className="mt-14 text-3xl text-fg md:mt-20">{t}</h3>
                 <p className="mt-4 text-[13px]">{d}</p>
               </div>
-            </Rv>
+            </div>
           ))}
         </div>
-      </section>
+      </Chapter>
 
       {/* WORK */}
-      <section id="work" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
+      <Chapter id="work">
         <Head k="II   /   Work" title="Selected work" />
         <Project art="story" status="Complete" n="1" title="Story Master" sub="AI-Powered Campaign Builder & Marketplace"
           hot={[1, 2, 3]} nodes={['DM prompt via Laravel web app', 'FastAPI REST layer', 'LoRA GPT-2 / T5 / Flan-T5 + prompt modules', 'PPO · DQN + fuzzy encounter balancer', 'Campaign marketplace']}
@@ -264,71 +285,61 @@ export default function App() {
           craft="A conditional diffusion model that generates synthetic brain MRI images of rare tumor and lesion types, used to augment training data."
           outcome="Explored synthetic brain MRI generation to build a larger, more balanced dataset for rare cases, building on the diffusion research started with MICCAI. No longer in active development."
           stack={['Diffusion Models', 'Conditional Generation', 'Medical Imaging', 'MRI', 'PyTorch']} />
-      </section>
+      </Chapter>
 
       {/* EXPERIENCE */}
-      <section id="experience" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
+      <Chapter id="experience">
         <Head k="III   /   Experience" title="Experience & research" />
         <div className="timeline">
           {jobs.map(([org, role, date, loc, impact]) => (
-            <Rv key={org} className="position">
+            <div key={org} className="position">
               <div>{date}<br/>{loc}</div>
               <h3>{org}<small>{role}</small></h3>
               <p>{impact}</p>
-            </Rv>
+            </div>
           ))}
         </div>
-      </section>
+      </Chapter>
 
       {/* STACK */}
-      <section id="stack" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
+      <Chapter id="stack">
         <Head k="IV   /   Stack" title="Tools & techniques" />
-        {matrix.map(([cat, items], i) => (
-          <Rv key={cat} className="skillLine" d={i*55}>
+        {matrix.map(([cat, items]) => (
+          <div key={cat} className="skillLine">
             <h3>{cat}</h3>
             <div className="flex flex-wrap gap-2">{items.map(s => <Pill key={s}>{s}</Pill>)}</div>
-          </Rv>
+          </div>
         ))}
-      </section>
+      </Chapter>
 
       </main>
 
       <footer id="contact" onMouseMove={spot}>
+        <Seam />
         <div className="invitation">
-          <div className="portrait" aria-hidden="true">
-            <svg viewBox="-200 -200 400 400" fill="none" stroke="currentColor">
-              <g className="engraving" strokeWidth=".55">
-                {Array.from({ length: 72 }, (_, i) =>
-                  <ellipse key={i} cx="0" cy="-123" rx="33" ry="56" transform={`rotate(${i * 5})`} />)}
-              </g>
-              <circle r="184" strokeWidth=".7" />
-              <circle r="191" strokeDasharray="1 5" strokeWidth="2" />
-              <circle r="112" fill="#240a10" />
-              <image href={`${import.meta.env.BASE_URL}owl.svg`} x="-110" y="-110" width="220" height="220" />
-            </svg>
-          </div>
-          <Rv className="contactIntro">
+          <img className="portrait" src={`${import.meta.env.BASE_URL}athenas-owl.webp`} loading="lazy" alt="" />
+          <div className="contactIntro">
             <div className={mono}>V   /   Contact</div>
             <h2>Get in touch</h2>
             <p>Available for AI engineering, language model projects and research collaborations.</p>
             <a className="btn" href="mailto:zeinali201924@gmail.com">Send an email <span>↗</span></a>
-          </Rv>
+          </div>
         </div>
         <div className="directory">
           <div className="signature" aria-hidden="true">
             {'Zain Al-Abideen Ali'.split('').map((letter,i) => <span key={i} style={{ animationRangeStart: `entry ${i*2}%` }}>{letter}</span>)}
           </div>
           <div className="columns">
-            <Rv><h3>AI Engineer</h3><p>Available for work</p><p>Remote &amp; on-site</p></Rv>
-            <Rv d={80}><h3>Contact</h3>
+            <div><h3>AI Engineer</h3><p>Available for work</p><p>Remote &amp; on-site</p></div>
+            <div><h3>Contact</h3>
               <div><a href="mailto:zeinali201924@gmail.com">zeinali201924@gmail.com</a> <Copy text="zeinali201924@gmail.com" label="Copy" /></div>
               <div><a href="tel:+963957881908">+963 957 881908</a> <Copy text="+963 957 881908" label="Copy" /></div>
-            </Rv>
-            <Rv d={160}><h3>Explore</h3><nav>{links.slice(0,-1).map(l => <a key={l} href={'#'+l.toLowerCase()}>{l}</a>)}</nav></Rv>
-            <Rv d={240}><h3>Connect</h3>
+            </div>
+            <div><h3>Explore</h3><nav>{links.slice(0,-1).map(l => <a key={l} href={'#'+l.toLowerCase()}>{l}</a>)}</nav></div>
+            <div><h3>Connect</h3>
               <a href="https://github.com/OMOIKANE47">GitHub ↗</a>
               <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
-            </Rv>
+            </div>
           </div>
           <div className="credits"><span>© 2026 Zain Al-Abideen Ali</span><a href="#top">Back to top ↑</a></div>
         </div>

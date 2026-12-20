@@ -10,9 +10,11 @@ npm run preview   # serve the production build
 ```
 
 - `src/App.tsx` — page sections and all text content (projects, experience, stack, contact)
-- `src/workGraphic.ts` — generates the Story Master and Virtuoso architecture diagrams (SVG strings)
-- `src/index.css` — design tokens (oxblood palette, Oswald / Hanken Grotesk / JetBrains Mono) and animations
-- `public/` — hero and footer art, favicon, standalone copies of the two diagrams
+- `src/workGraphic.ts` — generates responsive project architecture diagrams
+- `src/index.css` — design tokens, Marcellus and Manrope, and hero styling
+- `src/sections.css` — section transitions, project layouts and footer
+- `src/ProjectArt.tsx` — original SVG project illustrations
+- `public/` — hero and footer art, favicon, standalone copies of all three diagrams
 
 ## Deploy (GitHub Pages)
 
