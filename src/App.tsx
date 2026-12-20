@@ -10,7 +10,7 @@ function useIn<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, { threshold: 0, rootMargin: '0px 0px 18% 0px' })
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, { threshold: 0, rootMargin: '0px 0px -5% 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -18,44 +18,13 @@ function useIn<T extends HTMLElement>() {
 }
 
 
-function Scramble({ text, className = '' }: { text: string; className?: string }) {
-  const [ref, on] = useIn<HTMLSpanElement>()
-  const [out, setOut] = useState(text)
-  useEffect(() => {
-    if (!on) return
-    const chars = '01<>/\\_#%*+'
-    let f = 0, r = 0
-    const tick = () => {
-      f++
-      setOut(text.split('').map((c, i) => (c === ' ' || i < f / 2 ? c : chars[Math.floor(Math.random() * chars.length)])).join(''))
-      if (f / 2 < text.length) r = requestAnimationFrame(tick); else setOut(text)
-    }
-    r = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(r)
-  }, [on, text])
-  return <span ref={ref} className={className}>{out}</span>
-}
-
-/* magnetic pull + spotlight/tilt helpers */
-function magnet(e: React.MouseEvent<HTMLElement>) {
-  const el = e.currentTarget, r = el.getBoundingClientRect()
-  el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.22}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`
-}
-const unmagnet = (e: React.MouseEvent<HTMLElement>) => { e.currentTarget.style.transform = '' }
 function spot(e: React.MouseEvent<HTMLElement>) {
   const el = e.currentTarget, r = el.getBoundingClientRect()
   el.style.setProperty('--sx', `${e.clientX - r.left}px`); el.style.setProperty('--sy', `${e.clientY - r.top}px`)
 }
-function tilt(e: React.MouseEvent<HTMLElement>) {
-  const el = e.currentTarget, r = el.getBoundingClientRect()
-  const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5
-  el.style.transform = `perspective(900px) rotateX(${-py * 6}deg) rotateY(${px * 8}deg)`
-  spot(e)
-}
-const untilt = (e: React.MouseEvent<HTMLElement>) => { e.currentTarget.style.transform = '' }
-
-function Rv({ children, className = '' }: { children: React.ReactNode; d?: number; className?: string }) {
-  return <div className={className}>{children}</div>
+function Rv({ children, className = '', d = 0 }: { children: React.ReactNode; d?: number; className?: string }) {
+  const [ref, visible] = useIn<HTMLDivElement>()
+  return <div ref={ref} style={D(d)} className={`reveal ${visible ? 'entered' : ''} ${className}`}>{children}</div>
 }
 
 function Pill({ children }: { children: React.ReactNode }) {
@@ -180,132 +149,82 @@ function Copy({ text, label }: { text: string; label: string }) {
 export default function App() {
   const [p, setP] = useState(0)
   const [active, setActive] = useState('')
-  const mainRef = useRef<HTMLDivElement>(null)
-  const footRef = useRef<HTMLElement>(null)
-  const footImg = useRef<HTMLImageElement>(null)
-  const footBody = useRef<HTMLDivElement>(null)
-  const footWord = useRef<HTMLDivElement>(null)
-  const [footH, setFootH] = useState(0)
-  const img = useRef<HTMLImageElement>(null)
-  const copy = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const art = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    let mx = 0, my = 0, sy = 0, r = 0
-    const f = () => {
-      sy = window.scrollY
-      setP(sy / Math.max(1, document.documentElement.scrollHeight - innerHeight))
-      if (copy.current) { const t = Math.min(sy / innerHeight, 1); copy.current.style.transform = `translateY(${sy * 0.12}px)`; copy.current.style.opacity = String(1 - t * 0.9) }
+    const sections = document.querySelectorAll('section[id], footer[id]')
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight
+      setP(scrollY / Math.max(1, max))
+      let current = 'top'
+      sections.forEach(section => {
+        if (section.getBoundingClientRect().top <= innerHeight * .42) current = section.id
+      })
+      setActive(scrollY >= max - 2 ? 'contact' : current)
     }
-    const m = (e: MouseEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5 }
-    let cx = 0, cy = 0
-    const loop = () => {
-      cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05
-      if (img.current) img.current.style.transform = `translate3d(${-cx * 36}px, ${-cy * 24 + sy * 0.25}px, 0) scale(1.1)`
-      r = requestAnimationFrame(loop)
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
     }
-    // curtain footer: fixed under the page on desktop, revealed as the content scrolls away
-    const desk = matchMedia('(min-width: 768px)')
-    const measure = () => setFootH(desk.matches && footRef.current ? footRef.current.offsetHeight : 0)
-    measure()
-    const ro = new ResizeObserver(measure); footRef.current && ro.observe(footRef.current)
-    desk.addEventListener('change', measure)
-    let fr = 0, fp = 0
-    const footLoop = () => {
-      const m = mainRef.current, fo = footRef.current
-      if (m && fo && desk.matches) {
-        const h = fo.offsetHeight
-        const shown = Math.max(0, Math.min(h, innerHeight - m.getBoundingClientRect().bottom))
-        const target = h ? shown / h : 0
-        fp += (target - fp) * 0.14
-        fo.style.visibility = fp < 0.001 && target === 0 ? 'hidden' : 'visible'
-        if (footImg.current) footImg.current.style.transform = `translate3d(0, ${(-(1 - fp) * 5).toFixed(2)}%, 0) scale(1.06)`
-        if (footBody.current) { footBody.current.style.opacity = String(0.25 + 0.75 * fp); footBody.current.style.transform = `translate3d(0, ${((1 - fp) * 14).toFixed(2)}%, 0)` }
-        if (footWord.current) { footWord.current.style.transform = `translate3d(0, ${((1 - fp) * 60).toFixed(2)}%, 0)`; footWord.current.style.opacity = String(fp) }
-      } else if (footRef.current) { footRef.current.style.visibility = 'visible' }
-      fr = requestAnimationFrame(footLoop)
+    update()
+    window.addEventListener('keydown', escape)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('keydown', escape)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
     }
-    fr = requestAnimationFrame(footLoop)
-    f(); loop()
-    addEventListener('scroll', f, { passive: true }); addEventListener('mousemove', m)
-    const ids = ['work', 'experience', 'stack', 'contact']
-    const pick = () => {
-      const line = innerHeight * 0.4
-      let cur = ''
-      for (const id of ids) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        // the fixed footer sits at the viewport bottom, so only count it once the page content has scrolled away
-        if (id === 'contact') { if (mainRef.current && mainRef.current.getBoundingClientRect().bottom < innerHeight * 0.6) cur = id; continue }
-        if (el.getBoundingClientRect().top <= line) cur = id
-      }
-      setActive(cur)
-    }
-    pick(); addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick)
-    return () => { cancelAnimationFrame(fr); ro.disconnect(); desk.removeEventListener('change', measure); removeEventListener('scroll', f); removeEventListener('mousemove', m); cancelAnimationFrame(r); removeEventListener('scroll', pick); removeEventListener('resize', pick) }
   }, [])
-  const links = ['Work', 'Experience', 'Stack', 'Contact']
-  return (
-    <div className="min-h-screen bg-ink text-[13px]">
-      <div className="fixed left-0 top-0 z-[60] h-[2px] w-full origin-left bg-glow" style={{ transform: `scaleX(${p})` }} />
 
-      <header className="fixed inset-x-0 top-0 z-[70] px-4 pt-4 [transform:translateZ(0)] md:px-8" style={{ isolation: 'isolate' }}>
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between rounded-full border border-line bg-ink/85 pl-6 pr-2 backdrop-blur-md">
-          <a href="#top" className="disp text-lg text-fg md:text-xl">Zain Al-Abideen Ali</a>
-          <nav className="hidden gap-9 md:flex">{links.map((l) => <a key={l} href={`#${l.toLowerCase()}`} className={`${mono} relative text-[11px] transition-colors hover:text-glow ${active === l.toLowerCase() ? 'text-glow' : 'text-fg/70'}`}>{l}<span className={`absolute -bottom-1.5 left-0 h-px bg-glow transition-all duration-500 ${active === l.toLowerCase() ? 'w-full' : 'w-0'}`} /></a>)}</nav>
-          <div className="flex items-center gap-2 rounded-full bg-L3 px-4 py-2.5">
-            <span className="relative flex h-2 w-2"><span className="absolute h-full w-full animate-ping rounded-full bg-glow opacity-70" /><span className="h-2 w-2 rounded-full bg-glow" /></span>
-            <span className={`${mono} text-[10px] text-fg`}>Available</span>
-          </div>
-        </div>
-        <nav className="mx-auto mt-2 flex max-w-[1440px] justify-between rounded-full border border-line bg-ink/85 px-6 py-2 backdrop-blur-md md:hidden">
-          {links.map((l) => <a key={l} href={`#${l.toLowerCase()}`} className={`${mono} text-[10px] text-fg/70`}>{l}</a>)}
+  const links = ['Practice', 'Work', 'Experience', 'Stack', 'Contact']
+  return (
+    <div className="min-h-screen bg-ink">
+      <header className={p > .003 || open ? 'solid' : ''}>
+        <a href="#top" className="brand" onClick={() => setOpen(false)}>
+          <svg width="35" height="32" viewBox="0 0 35 32" fill="currentColor" aria-hidden="true">
+            <path d="M6 2h29L14 23H4L18 9H0zM0 30l5-5h28l-5 5z"/>
+          </svg> Omoikane
+        </a>
+        <nav id="navigation" className={open ? 'expanded' : ''}>
+          {links.map(l => <a key={l} href={`#${l.toLowerCase()}`} aria-current={active === l.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>{l}</a>)}
         </nav>
+        <span className="available"><i />Available for work</span>
+        <button aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close ×' : 'Menu ☰'}</button>
+        <div className="progress" style={{ transform: `scaleX(${p})` }} />
       </header>
 
-      <div ref={mainRef} className="relative z-10 bg-ink" style={{ marginBottom: footH }}>
-      {/* HERO */}
-      <section id="top" className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <img ref={img} src={`${import.meta.env.BASE_URL}athena.png`} alt="Athena" className="absolute inset-0 h-full w-full object-cover object-[65%_center] opacity-90 will-change-transform" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/20 to-transparent" />
-        <div ref={copy} className="relative mx-auto grid w-full max-w-[1440px] grid-cols-12 gap-x-6 gap-y-10 px-5 pb-12 pt-44 will-change-transform md:px-8 md:pb-16">
-          <div className="col-span-12 lg:col-span-8">
-            <div style={D(100)} className={`fade ${mono} text-[11px] text-glow`}><Scramble text="Portfolio — AI Engineer · NLP · LLM Systems" /></div>
-            <h1 className="mt-6 text-[16vw] text-fg md:text-[120px]">
-              {['The Digital', 'Artisan'].map((line, i) => (
-                <span key={line} className="block"><span className="mask"><span style={D(150 + i * 130)} className={i === 1 ? 'text-glow' : ''}>{line}</span></span></span>
-              ))}
-            </h1>
-            <p style={D(700)} className="fade mt-8 max-w-xl text-sm text-fg/75">
-              ML pipelines and cloud-ready AI infrastructure, built with a craftsperson's discipline. B.Sc. in Information Technology Engineering, AI specialization, Arab International University.
-            </p>
-            <div style={D(850)} className="fade mt-9 flex flex-col gap-3 sm:flex-row">
-              <a href="#work" className={`btn ${mono} rounded-full bg-red px-7 py-4 text-center text-[12px] font-medium text-white hover:bg-glow`}>Explore selected work</a>
-              <a href="#contact" className={`btn ${mono} rounded-full border border-line bg-ink/40 px-7 py-4 text-center text-[12px] text-fg backdrop-blur hover:border-glow`}>Get in touch</a>
+      <main onClick={() => setOpen(false)}>
+        <section id="top" onPointerMove={e => {
+          if (e.pointerType === 'mouse' && art.current) {
+            art.current.style.setProperty('--x', `${(e.clientX / innerWidth - .5) * -24}px`)
+            art.current.style.setProperty('--y', `${(e.clientY / innerHeight - .5) * -16}px`)
+          }
+        }}>
+          <div className="art" ref={art} aria-hidden="true">
+            <img src={`${import.meta.env.BASE_URL}athena.png`} alt="" fetchPriority="high" />
+            {Array.from({length: 32}, (_, i) => <i key={i} style={{left: (i * 37 % 100) + '%', animationDelay: -i * .71 + 's', animationDuration: 7 + i % 8 + 's'}} />)}
+          </div>
+          <div className="intro">
+            <div className="role fade">AI Engineer</div>
+            <h1>{['Zain', 'Al-Abideen Ali'].map((line,i) =>
+              <span className="mask" key={line}><span style={D(90+i*130)}>{line}{i === 1 && <b>.</b>}</span></span>
+            )}</h1>
+            <p className="fade" style={D(380)}>I build AI systems, from fine-tuned language models to machine learning pipelines that run in the cloud.</p>
+            <div className="actions fade" style={D(500)}>
+              <a className="btn" href="#work">View work <span>↓</span></a>
+              <a className="btn" href="#contact">Get in touch <span>↗</span></a>
             </div>
           </div>
-
-          {/* terminal spec card */}
-          <aside style={D(1000)} className="fade col-span-12 lg:col-span-4 lg:self-end">
-            <div onMouseMove={spot} className="spot scan relative overflow-hidden rounded-2xl border border-line bg-ink/75 backdrop-blur-md">
-              <div className="flex items-center justify-between border-b border-line px-5 py-3">
-                <div className="flex gap-1.5">{[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-L3" />)}</div>
-                <span className={`${mono} text-[10px]`}>spec-sheet.sh</span>
-              </div>
-              <div className="space-y-4 p-5 font-mono text-[12px] leading-relaxed">
-                <div><span className="text-glow">$</span> <span className="text-fg">zain --focus</span>
-                  <ul className="mt-2 space-y-1 pl-3 text-fg/80">{['NLP & Machine Learning', 'AI Cloud Infrastructure', 'LLM Systems & Workflow Automation'].map((x) => <li key={x}>› {x}</li>)}</ul></div>
-                <div><span className="text-glow">$</span> <span className="text-fg">zain --languages</span>
-                  <ul className="mt-2 space-y-1 pl-3 text-fg/80"><li>› Arabic — Native</li><li>› English — Proficient</li></ul></div>
-                <div><span className="text-glow">$</span> <span className="caret" /></div>
-              </div>
-            </div>
-          </aside>
-        </div>
-      </section>
+          <div className="rail">
+            <a href="https://github.com/OMOIKANE47">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
+            <a href="#practice">Scroll to explore <span>↓</span></a>
+          </div>
+        </section>
 
       {/* FEATURES */}
-      <section className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-36">
-        <Head k="01 — Practice" title="What I build" note="Six disciplines, one connected workflow: from the model to the machine it runs on." />
+      <section id="practice" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-36">
+        <Head k="01 — Practice" title="What I build" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
         <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {feats.map(([k, t, d], i) => (
             <Rv key={k} d={i * 70} className="bg-ink">
@@ -376,16 +295,15 @@ export default function App() {
         </div>
       </section>
 
-      </div>
+      </main>
 
-      {/* CONTACT — curtain reveal footer */}
-      <footer ref={footRef} id="contact" className="relative overflow-hidden bg-L1 md:fixed md:inset-x-0 md:bottom-0 md:z-0 md:flex md:min-h-dvh md:flex-col">
+      <footer id="contact" className="relative overflow-hidden bg-L1 flex min-h-dvh flex-col">
         <div className="absolute inset-0">
-          <img ref={footImg} src={`${import.meta.env.BASE_URL}footer-athena.png`} alt="" className="absolute inset-0 h-full w-full object-cover object-center will-change-transform" />
+          <img src={`${import.meta.env.BASE_URL}footer-athena.png`} alt="" className="absolute inset-0 h-full w-full object-cover object-center will-change-transform" />
           <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/10 to-ink/80" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/30 to-transparent" />
         </div>
-        <div ref={footBody} className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pt-20 md:px-8 md:pt-28">
+        <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pt-20 md:px-8 md:pt-28">
           <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8">
             <div className="col-span-12 lg:col-span-8">
               <div className={`${mono} text-[11px] text-glow`}>05 — Contact</div>
@@ -412,7 +330,7 @@ export default function App() {
             </div>
           </div>
 
-          <div ref={footWord} className="select-none pt-10 text-center md:pt-14" aria-hidden>
+          <div className="select-none pt-10 text-center md:pt-14" aria-hidden>
             <div className="disp text-[11vw] leading-[.95] tracking-tight text-transparent transition-all duration-700 hover:text-red/40 md:text-[112px]" style={{ WebkitTextStroke: '1px rgba(255,255,255,0.28)' }}>Zain Al-Abideen Ali</div>
           </div>
 
