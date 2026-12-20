@@ -153,19 +153,6 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const art = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    // The browser may resolve the initial fragment before React mounts.
-    const target = document.getElementById(location.hash.slice(1))
-    const initialHash = location.hash
-    let cancelled = false
-    const cancelJump = () => { cancelled = true }
-    if (target) {
-      // Wait for font metrics before aligning deep links below the sticky bar.
-      document.fonts.ready.then(() => {
-        if (!cancelled && location.hash === initialHash) target.scrollIntoView({ behavior: 'instant' })
-      })
-      window.addEventListener('wheel', cancelJump, { passive: true, once: true })
-      window.addEventListener('touchstart', cancelJump, { passive: true, once: true })
-    }
     const sections = document.querySelectorAll('section[id], footer[id]')
     const update = () => {
       const max = document.documentElement.scrollHeight - innerHeight
@@ -190,9 +177,6 @@ export default function App() {
     window.addEventListener('resize', update)
     return () => {
       resize.disconnect()
-      cancelJump()
-      window.removeEventListener('wheel', cancelJump)
-      window.removeEventListener('touchstart', cancelJump)
       window.removeEventListener('keydown', escape)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
@@ -204,7 +188,7 @@ export default function App() {
     <div className="min-h-screen bg-ink">
       <header className={open ? 'solid' : undefined}>
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
-          <img src={`${import.meta.env.BASE_URL}owl.svg`} alt="" width="44" height="44" /> Omoikane
+          <img src={`${import.meta.env.BASE_URL}owl.svg`} alt="" width="44" height="44" /> Zain Al-Abideen Ali
         </a>
         <nav id="navigation" className={open ? 'expanded' : ''}>
           {links.map(l => <a key={l} href={`#${l.toLowerCase()}`} aria-current={active === l.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>{l}</a>)}
@@ -222,12 +206,12 @@ export default function App() {
           }
         }}>
           <div className="art" ref={art} aria-hidden="true">
-            <img src={`${import.meta.env.BASE_URL}pallas.webp`} alt="" fetchPriority="high" />
+            <img src={`${import.meta.env.BASE_URL}pallas.webp`} alt="" fetchPriority="high" onLoad={e => e.currentTarget.classList.add('loaded')} />
 
           </div>
           <div className="intro">
             <div className="role fade">Artificial Intelligence Engineer</div>
-            <h1>{['Zain', 'Al-Abideen Ali'].map((line,i) =>
+            <h1 aria-label="Zain Al-Abideen Ali">{['Zain', 'Al-Abideen Ali'].map((line,i) =>
               <span className="mask" key={line}><span style={D(90+i*130)}>{line}</span></span>
             )}</h1>
             <p className="fade" style={D(380)}>I design and build AI systems, from fine-tuning language models to deploying them in the cloud.</p>
@@ -311,7 +295,18 @@ export default function App() {
 
       <footer id="contact" onMouseMove={spot}>
         <div className="invitation">
-          <div className="portrait" aria-hidden="true" />
+          <div className="portrait" aria-hidden="true">
+            <svg viewBox="-200 -200 400 400" fill="none" stroke="currentColor">
+              <g className="engraving" strokeWidth=".55">
+                {Array.from({ length: 72 }, (_, i) =>
+                  <ellipse key={i} cx="0" cy="-123" rx="33" ry="56" transform={`rotate(${i * 5})`} />)}
+              </g>
+              <circle r="184" strokeWidth=".7" />
+              <circle r="191" strokeDasharray="1 5" strokeWidth="2" />
+              <circle r="112" fill="#240a10" />
+              <image href={`${import.meta.env.BASE_URL}owl.svg`} x="-110" y="-110" width="220" height="220" />
+            </svg>
+          </div>
           <Rv className="contactIntro">
             <div className={mono}>V   /   Contact</div>
             <h2>Get in touch</h2>
@@ -321,10 +316,10 @@ export default function App() {
         </div>
         <div className="directory">
           <div className="signature" aria-hidden="true">
-            {'OMOIKANE'.split('').map((letter,i) => <span key={i} style={{ animationRangeStart: `entry ${i*6}%` }}>{letter}</span>)}
+            {'Zain Al-Abideen Ali'.split('').map((letter,i) => <span key={i} style={{ animationRangeStart: `entry ${i*2}%` }}>{letter}</span>)}
           </div>
           <div className="columns">
-            <Rv><h3>Zain Al-Abideen Ali</h3><p>AI Engineer</p><p>Remote &amp; on-site</p></Rv>
+            <Rv><h3>AI Engineer</h3><p>Available for work</p><p>Remote &amp; on-site</p></Rv>
             <Rv d={80}><h3>Contact</h3>
               <div><a href="mailto:zeinali201924@gmail.com">zeinali201924@gmail.com</a> <Copy text="zeinali201924@gmail.com" label="Copy" /></div>
               <div><a href="tel:+963957881908">+963 957 881908</a> <Copy text="+963 957 881908" label="Copy" /></div>

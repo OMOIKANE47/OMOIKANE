@@ -1,10 +1,10 @@
-@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/marcellus/latin-400.css';
 @import '@fontsource-variable/manrope/index.css';
 @import 'tailwindcss';
 
 @theme {
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-display: 'Marcellus', Georgia, serif;
   --font-mono: 'Manrope Variable', sans-serif;
 
   --color-ink: #0c0908;
@@ -78,7 +78,7 @@ header {
 }
 header.solid { background:#0c0908ed; backdrop-filter:blur(16px) }
 .progress { position:absolute; inset:auto 0 0; height:1px; background:var(--color-glow); transform-origin:left }
-.brand { gap:12px; text-transform:uppercase; font:500 19px var(--font-display); letter-spacing:.16em; color:#f1d9a8 }
+.brand { gap:12px; text-transform:uppercase; font:400 clamp(14px,1.3vw,20px) var(--font-display); letter-spacing:.07em; color:#f1d9a8 }
 .brand svg, h1 b, .rail span { color:var(--color-glow) }
 header nav { gap:3vw }
 header nav a, .rail a { transition:color .25s }
@@ -87,14 +87,15 @@ header button { display:none }
 .available { gap:10px; font-size:13px }
 .available i { width:6px; height:6px; background:#dbb87d; transform:rotate(45deg) }
 #top { min-height:100svh; position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(110deg,#100a09,#26070e); padding:130px 7% 120px; display:flex; align-items:center; color:#fffaf6 }
-.art { position:absolute; inset:-2% -5% -2% 33%; z-index:-1; transform:translate(var(--x,0), var(--y,0)); transition:transform 1s ease-out; mask-image:linear-gradient(90deg, transparent, black 46%) }
-.art img { width:100%; height:100%; object-fit:cover; object-position:52% center;  animation:focus 2s ease-out }
-@keyframes focus { from { transform:scale(1.09); opacity:.25 } }
-#top::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 63%, #0c0908); z-index:-1 }
+.art { position:absolute; inset:-5% -7% -5% 29%; z-index:-1; transform:translate(var(--x,0), var(--y,0)); transition:transform 1s ease-out; mask-image:linear-gradient(90deg, transparent, black 37%) }
+.art img { width:100%; height:100%; object-fit:cover; object-position:46% center; filter:brightness(1.13) }
+.art img.loaded { animation:focus 2.6s cubic-bezier(.15,.65,.25,1) }
+@keyframes focus { from { transform:scale(1.13); opacity:.12 } }
+#top::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 71%, #0c0908); z-index:-1 }
 .role,.rail { font:500 12px var(--font-mono); text-transform:uppercase; letter-spacing:.14em }
 .role { gap:16px; letter-spacing:.22em; color:#d9b677; font-size:11px }
 .role::before { content:''; width:46px; height:1px; background:currentColor }
-h1 { margin:30px 0; font-size:min(7.25vw,13.2vh); line-height:1; letter-spacing:-.048em }
+h1 { margin:30px 0; font-size:min(6.6vw,12vh); line-height:1.1; letter-spacing:-.045em }
 h1 .mask { padding-bottom:.16em; margin-bottom:-.16em; display:block; white-space:nowrap }
 h1 b { font-weight:400 }
 .intro p { font-size:clamp(15px,1.15vw,19px); max-width:min(28em,44vw); color:#ded5c7; line-height:1.65 }
@@ -121,15 +122,20 @@ main h3 { line-height:1.12; overflow-wrap:anywhere }
   header nav { display:none }
   header nav.expanded { display:flex; position:absolute; inset:100% 0 auto; background:#09090b; flex-direction:column; padding:24px; gap:24px }
   .available { display:none }
-  .brand { font-size:15px }
+  .brand { font-size:clamp(11px,3.3vw,15px); gap:8px }
   .brand img { width:36px }
+}
+@media(min-width:701px) and (max-width:1000px) {
+  .art { inset:-3% -8% -3% 35%; mask-image:linear-gradient(90deg,transparent,black 43%) }
+  .intro p { max-width:40vw }
+  .actions a { padding-inline:16px; gap:12px }
 }
 @media(max-width:700px) {
   #top { align-items:end; padding: max(34svh,235px) 6% 106px }
-  .art { inset:0 -4% auto; height:72%; mask-image:linear-gradient(black 40%,transparent 100%) }
-  .art img { object-position:54% center; filter:none }
+  .art { inset:0 -4% auto; height:72%; mask-image:linear-gradient(black 50%,transparent 98%) }
+  .art img { object-position:51% center; filter:brightness(1.1) }
   .intro { width:100% }
-  h1 { font-size:13.3vw; margin:18px 0 }
+  h1 { font-size:12vw; margin:18px 0 }
   .role { font-size:9px; color:#efce98; text-shadow:0 1px 5px black }
   .role::before { background:#d9b677; width:32px }
   .intro p { max-width:30em; font-size:15px }

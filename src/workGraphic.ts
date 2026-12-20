@@ -7,7 +7,7 @@ const C = {
   red: '#8f1d30', glow: '#d6ae6e', fg: '#f2f0f0', mute: '#8d8d98', body: '#a4a4ae',
 }
 const F = {
-  disp: "Cormorant Garamond, 'Arial Narrow', sans-serif",
+  disp: "Marcellus, 'Arial Narrow', sans-serif",
   sans: "'Manrope Variable', system-ui, sans-serif",
   mono: "'Manrope Variable', ui-monospace, monospace",
 }
@@ -225,7 +225,7 @@ ${role(50, 640, 700)}`
 @keyframes eq{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
 @media (prefers-reduced-motion:reduce){.fl,.breathe,.seq,.orbit,.ico,.eqb,.pulse{animation:none}.dot{display:none}}
 </style>`
-  const style = anim + (standalone ? `<style>@import url('https://fonts.googleapis.com/css2?family=Cormorant Garamond:wght@500&amp;family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap');</style>` : '')
+  const style = anim + (standalone ? `<style>@import url('https://fonts.googleapis.com/css2?family=Marcellus:wght@500&amp;family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap');</style>` : '')
   dotN = 0
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${k}-svg-title">
 <title id="${k}-svg-title">${esc(p.title)}: architecture and what I built</title>

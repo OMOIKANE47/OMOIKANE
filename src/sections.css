@@ -37,9 +37,9 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
   transition:transform .65s ease-out;
 }
 .orbit { animation:orbit 120s linear infinite }
-.string { animation:pluck 3s ease-in-out infinite }
+.wave { animation:wave 4s ease-in-out infinite alternate }
 @keyframes orbit { to { transform:rotate(360deg) } }
-@keyframes pluck { 45% { opacity:.36 } 50% { transform:translateX(1px) } 55% { opacity:1 } }
+@keyframes wave { from { transform:scaleY(.5) } to { transform:scaleY(.91) } }
 .edition { color:#dcbd89; font-size:11px; letter-spacing:.24em; text-transform:uppercase }
 .material { color:#cbbda4; letter-spacing:.08em }
 .material:not(:last-child)::after { content:'·'; padding-left:8px; color:#d5b678 }
@@ -54,20 +54,26 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
 
 #contact { --wine:#3b0814; position:relative; color:white; isolation:isolate; overflow:clip; background:var(--wine) }
 .invitation { min-height:78svh; display:flex; align-items:center; position:relative; padding:100px 8% 60px; isolation:isolate; overflow:clip }
-.portrait { mask-image:linear-gradient(black 74%,transparent 89%); position:absolute; inset:-10% 0 -12%; z-index:-2; background:url('/portico.webp') 64% 30% / cover no-repeat; filter:saturate(.7) }
-.invitation::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(#0c0908,transparent 19%,transparent 55%,var(--wine) 99%),linear-gradient(95deg,#23000bee 12%,#20090bb0 42%,transparent 72%) }
+.portrait {
+  position:absolute; width:min(42vw,68svh); right:9%; color:#d5ae6a;
+  filter:drop-shadow(0 16px 30px #11040799);
+}
+.portrait svg { width:100%; transition:scale 1s ease }
+.portrait:hover svg { scale:1.04 }
+.engraving { animation:orbit 120s linear infinite }
+.invitation { background:radial-gradient(ellipse at 70% 55%,#6b172c66,transparent 58%),linear-gradient(#0c0908,var(--wine)) }
 #contact::before { content:''; position:absolute; inset:0; pointer-events:none; z-index:1; mix-blend-mode:screen; background:radial-gradient(360px circle at var(--sx,-999px) var(--sy,-999px),#cb974431,transparent) }
 .contactIntro { max-width:50%; font-size:13px }
-.contactIntro h2 { margin:26px 0; font-size:8vw; line-height:1.08; letter-spacing:-.02em }
+.contactIntro h2 { margin:26px 0; font-size:7vw; line-height:1.08; letter-spacing:-.02em }
 .contactIntro p { max-width:370px; font-size:17px }
 .contactIntro a { display:inline-flex; gap:36px; align-items:center; margin-top:32px; border-radius:1px; background:#dbbd84; color:#41000e; font-weight:800; font-size:16px; padding:14px 22px }
 .contactIntro a:hover { transform:translateY(-5px) }
 .directory { position:relative; margin-top:-3px; padding:0 8%; background:linear-gradient(var(--wine),#15080a) }
-.signature { display:flex; justify-content:space-between; color:#ebc88e54; font:500 13.5vw/1.14 var(--font-display); letter-spacing:-.02em; user-select:none }
-.signature span { transition:color .45s,translate .45s }
+.signature { display:flex; justify-content:space-between; color:#ebc88e54; font:400 8.7vw/1.28 var(--font-display); letter-spacing:-.02em; user-select:none }
+.signature span { white-space:pre; transition:color .45s,translate .45s }
 .signature span:hover { color:#ffe6b8bf; translate:0 -8% }
 .columns { display:grid; grid-template-columns:1.2fr 1.6fr .7fr .6fr; gap:4vw; padding:0 0 8vw; font-weight:550; line-height:2.1 }
-.columns h3 { font-size:clamp(25px,2.1vw,38px); margin:0 0 22px; line-height:1.2 }
+.columns h3 { font-size:clamp(22px,1.75vw,32px); margin:0 0 22px; line-height:1.2 }
 .columns a,.credits a { display:block; width:fit-content; transition:transform .35s; overflow-wrap:anywhere }
 .columns a:hover,.credits a:hover { transform:translateX(5px); text-decoration:underline }
 .columns>div>div { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
@@ -87,11 +93,10 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
   .position { gap:15px }
   .skillLine span { font-size:10px; padding:6px 0 }
   .invitation { align-items:end; min-height:78svh; padding:42svh 6% 40px }
-  .portrait { background-position:67% top }
+  .portrait { top:8%; width:min(65vw,34svh); right:auto; left:50%; translate:-50% 0 }
   .contactIntro { max-width:100% }
-  .contactIntro h2 { font-size:15vw; margin:14px 0 }
+  .contactIntro h2 { font-size:13vw; margin:14px 0 }
   .contactIntro p { font-size:15px }
-  .invitation::after { background:linear-gradient(#0c0908,transparent 18%,#25000722 35%,#3b0011dc 60%,var(--wine) 99%) }
   .columns { gap:24px; padding:24px 0 54px }
   .columns h3 { margin-bottom:12px }
   .directory { padding:0 6% }
@@ -116,7 +121,7 @@ main h2 .mask { padding-bottom:.18em; margin-bottom:-.18em }
     .signature span { animation-name:lift; animation-range-end:entry 100% }
     .position.reveal.entered,.skillLine.reveal.entered { animation-name:slide; animation-range:entry 0% cover 25% }
     @keyframes artIn { from { clip-path:inset(12% 18% round 0px); opacity:.25 } to { clip-path:inset(0 round 0px); opacity:1 } }
-    @keyframes drift { from { transform:translateY(-9%) scale(1.16) } to { transform:translateY(9%) } }
+    @keyframes drift { from { transform:translateY(-8%) rotate(-12deg) scale(.91) } to { transform:translateY(5%) rotate(5deg) } }
     @keyframes lift { from { transform:translateY(65%); opacity:0 } }
     @keyframes slide { from { transform:translateX(-4%); opacity:0 } }
   }
