@@ -1,3 +1,4 @@
+import { ProjectArt } from './ProjectArt'
 import { useEffect, useRef, useState } from 'react'
 import { buildProjectSvg } from './workGraphic'
 
@@ -76,27 +77,35 @@ function StatusBadge({ s }: { s: Status }) {
 }
 
 function Project(p: { art: 'story' | 'virtuoso' | 'mri'; status: Status; n: string; title: string; sub: string; nodes: string[]; problem: string; craft: string; outcome: string; stack: string[]; hot?: number[] }) {
+  const [expanded, setExpanded] = useState(false)
   return (
-    <Rv>
-      <article className="grid grid-cols-12 gap-x-6 gap-y-8 border-t border-line py-14 md:py-20">
-        <div className="col-span-12 md:col-span-6">
-          <div className="flex flex-wrap items-center gap-3"><span className={`${mono} text-[11px] text-glow`}>#{p.n} Case study</span><StatusBadge s={p.status} /></div>
-          <h3 className="mt-5 text-5xl text-fg md:text-[72px]">{p.title}</h3>
-          <p className="mt-4 text-sm text-fg/70">{p.sub}</p>
-          <div className="mt-8 flex flex-wrap gap-2">{p.stack.map((s) => <Pill key={s}>{s}</Pill>)}</div>
-        </div>
-        <div className="col-span-12 md:col-span-5 md:col-start-8"><Diagram nodes={p.nodes} fig={`FIG. 0${p.n}`} hot={p.hot ?? [2, 3]} /></div>
-        {p.art !== 'mri' && <div className="col-span-12"><DiagramPlate which={p.art} label={`${p.title} architecture`} /></div>}
-        <div className="col-span-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
-          {[['Problem', p.problem], ['Craft', p.craft], ['Outcome', p.outcome]].map(([k, v], i) => (
-            <div key={k} onMouseMove={spot} className="cell bg-ink p-6 md:p-8">
-              <div className={`${mono} mb-4 text-[11px] ${i === 2 ? 'text-glow' : ''}`}>0{i + 1} — {k}</div>
-              <p className="text-[13px] leading-relaxed text-fg/80">{v}</p>
+    <article className="project">
+      <div className="projectFace">
+        <ProjectArt kind={p.art} />
+        <Rv className="projectInfo">
+          <StatusBadge s={p.status} />
+          <h3>{p.title}</h3>
+          <p>{p.outcome}</p>
+          <div className="flex flex-wrap gap-2">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
+          <button aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Close case study' : 'Explore case study'} <span aria-hidden="true">+</span>
+          </button>
+        </Rv>
+      </div>
+      <div className={'faq-body' + (expanded ? ' open' : '')} id={p.art} inert={!expanded}>
+        <div className="overflow-hidden">
+          <div className="case">
+            <div>
+              <h4>{p.sub}</h4>
+              <strong>Challenge</strong><p>{p.problem}</p>
+              <strong>Approach</strong><p>{p.craft}</p>
             </div>
-          ))}
+            <Diagram nodes={p.nodes} fig={`FIG. 0${p.n}`} hot={p.hot ?? [1, 2, 3]} />
+          </div>
+          {expanded && p.art !== 'mri' && <DiagramPlate which={p.art} label={p.title + ' architecture'} />}
         </div>
-      </article>
-    </Rv>
+      </div>
+    </article>
   )
 }
 
@@ -139,28 +148,45 @@ function DiagramPlate({ which, label }: { which: 'virtuoso' | 'story'; label: st
 }
 
 function Copy({ text, label }: { text: string; label: string }) {
-  const [ok, setOk] = useState(false)
-  return (
-    <button onClick={() => { navigator.clipboard?.writeText(text); setOk(true); setTimeout(() => setOk(false), 1500) }}
-      className={`${mono} text-[10px] text-glow`}>{ok ? 'Copied' : label}</button>
-  )
+  const [message, setMessage] = useState(label)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setMessage('Copied')
+    } catch {
+      setMessage('Select to copy')
+    }
+    setTimeout(() => setMessage(label), 2000)
+  }
+  return <button aria-live="polite" onClick={copy}>{message}</button>
 }
 
 export default function App() {
-  const [p, setP] = useState(0)
+  const progress = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
   const art = useRef<HTMLDivElement>(null)
   useEffect(() => {
     // The browser may resolve the initial fragment before React mounts.
     const target = document.getElementById(location.hash.slice(1))
+    const initialHash = location.hash
+    let cancelled = false
+    const cancelJump = () => { cancelled = true }
     if (target) {
-      target.scrollIntoView({ behavior: 'instant' })
+      // Wait for font metrics before aligning deep links below the sticky bar.
+      document.fonts.ready.then(() => {
+        if (!cancelled && location.hash === initialHash) target.scrollIntoView({ behavior: 'instant' })
+      })
+      window.addEventListener('wheel', cancelJump, { passive: true, once: true })
+      window.addEventListener('touchstart', cancelJump, { passive: true, once: true })
     }
     const sections = document.querySelectorAll('section[id], footer[id]')
     const update = () => {
       const max = document.documentElement.scrollHeight - innerHeight
-      setP(scrollY / Math.max(1, max))
+      if (progress.current) {
+        progress.current.style.transform = `scaleX(${scrollY / Math.max(1, max)})`
+        progress.current.toggleAttribute('data-scrolled', scrollY > 24)
+      }
       let current = 'top'
       sections.forEach(section => {
         if (section.getBoundingClientRect().top <= innerHeight * .42) current = section.id
@@ -170,11 +196,17 @@ export default function App() {
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
+    const resize = new ResizeObserver(update)
+    resize.observe(document.body)
     update()
     window.addEventListener('keydown', escape)
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {
+      resize.disconnect()
+      cancelJump()
+      window.removeEventListener('wheel', cancelJump)
+      window.removeEventListener('touchstart', cancelJump)
       window.removeEventListener('keydown', escape)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
@@ -184,7 +216,7 @@ export default function App() {
   const links = ['Practice', 'Work', 'Experience', 'Stack', 'Contact']
   return (
     <div className="min-h-screen bg-ink">
-      <header className={p > .003 || open ? 'solid' : ''}>
+      <header className={open ? 'solid' : undefined}>
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
           <svg width="35" height="32" viewBox="0 0 35 32" fill="currentColor" aria-hidden="true">
             <path d="M6 2h29L14 23H4L18 9H0zM0 30l5-5h28l-5 5z"/>
@@ -195,7 +227,7 @@ export default function App() {
         </nav>
         <span className="available"><i />Available for work</span>
         <button aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close ×' : 'Menu ☰'}</button>
-        <div className="progress" style={{ transform: `scaleX(${p})` }} />
+        <div className="progress" ref={progress} />
       </header>
 
       <main onClick={() => setOpen(false)}>
@@ -230,11 +262,11 @@ export default function App() {
       {/* FEATURES */}
       <section id="practice" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-36">
         <Head k="01 — Practice" title="What I build" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <div className="disciplines">
           {feats.map(([k, t, d], i) => (
             <Rv key={k} d={i * 70} className="bg-ink">
               <div onMouseMove={spot} className="cell h-full p-7 md:p-9">
-                <div className={`${mono} text-[11px] text-glow`}>#{i + 1} {k}</div>
+                <div className={`${mono} text-[11px] text-glow`}>0{i + 1} / {k}</div>
                 <h3 className="mt-14 text-3xl text-fg md:mt-20">{t}</h3>
                 <p className="mt-4 text-[13px]">{d}</p>
               </div>
@@ -245,7 +277,7 @@ export default function App() {
 
       {/* WORK */}
       <section id="work" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
-        <Head k="02 — Work" title="Selected work" note="Three projects, each tagged complete, in process or retired, from problem through approach to outcome." />
+        <Head k="02 — Work" title="Selected work" />
         <Project art="story" status="Complete" n="1" title="Story Master" sub="AI-Powered Campaign Builder & Marketplace"
           hot={[1, 2, 3]} nodes={['DM prompt via Laravel web app', 'FastAPI REST layer', 'LoRA GPT-2 / T5 / Flan-T5 + prompt modules', 'PPO · DQN + fuzzy encounter balancer', 'Campaign marketplace']}
           problem="Tabletop D&D campaigns demand constant narrative invention and encounters that stay balanced as players adapt."
@@ -269,82 +301,57 @@ export default function App() {
       {/* EXPERIENCE */}
       <section id="experience" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
         <Head k="03 — Experience" title="Experience & research" />
-        <div className="overflow-hidden rounded-2xl border border-line">
-          <div className="hidden grid-cols-12 gap-x-6 border-b border-line bg-L1 px-6 py-3 md:grid md:px-8">
-            {[['Period', 'col-span-2'], ['Organisation', 'col-span-3'], ['Role', 'col-span-2'], ['Impact', 'col-span-5']].map(([h, c]) => <div key={h} className={`${mono} text-[10px] ${c}`}>{h}</div>)}
-          </div>
+        <div className="timeline">
           {jobs.map(([org, role, date, loc, impact]) => (
-            <div key={org} onMouseMove={spot} className="cell grid grid-cols-12 gap-x-6 gap-y-3 border-b border-line px-6 py-8 last:border-b-0 md:px-8 md:py-10">
-              <div className={`${mono} col-span-12 text-[11px] md:col-span-2`}>{date}</div>
-              <div className="col-span-12 md:col-span-3"><h3 className="text-3xl text-fg">{org}</h3><div className={`${mono} mt-2 text-[10px] text-glow`}>{loc}</div></div>
-              <div className="col-span-12 text-fg/80 md:col-span-2">{role}</div>
-              <p className="col-span-12 md:col-span-5">{impact}</p>
-            </div>
+            <Rv key={org} className="position">
+              <div>{date}<br/>{loc}</div>
+              <h3>{org}<small>{role}</small></h3>
+              <p>{impact}</p>
+            </Rv>
           ))}
         </div>
       </section>
 
       {/* STACK */}
       <section id="stack" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
-        <Head k="04 — Stack" title="Capabilities matrix" />
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2">
-          {matrix.map(([cat, items], i) => (
-            <Rv key={cat} d={i * 80} className="bg-ink">
-              <div onMouseMove={spot} className="cell h-full p-7 md:p-10">
-                <div className={`${mono} flex justify-between text-[11px]`}><span className="text-glow">0{i + 1}</span><span>{items.length} items</span></div>
-                <h3 className="mt-10 text-3xl text-fg md:text-4xl">{cat}</h3>
-                <div className="mt-6 flex flex-wrap gap-2">{items.map((s) => <Pill key={s}>{s}</Pill>)}</div>
-              </div>
-            </Rv>
-          ))}
-        </div>
+        <Head k="04 — Stack" title="Technical stack" />
+        {matrix.map(([cat, items], i) => (
+          <Rv key={cat} className="skillLine" d={i*55}>
+            <h3>{cat}</h3>
+            <div className="flex flex-wrap gap-2">{items.map(s => <Pill key={s}>{s}</Pill>)}</div>
+          </Rv>
+        ))}
       </section>
 
       </main>
 
-      <footer id="contact" className="relative overflow-hidden bg-L1 flex min-h-dvh flex-col">
-        <div className="absolute inset-0">
-          <img src={`${import.meta.env.BASE_URL}footer-athena.png`} alt="" className="absolute inset-0 h-full w-full object-cover object-center will-change-transform" />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/10 to-ink/80" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/30 to-transparent" />
+      <footer id="contact" onMouseMove={spot}>
+        <div className="invitation">
+          <div className="portrait" aria-hidden="true" />
+          <Rv className="contactIntro">
+            <div className={mono}>05 / Contact</div>
+            <h2>Let’s build.</h2>
+            <p>Available for AI engineering, language model projects and research collaborations.</p>
+            <a className="btn" href="mailto:zeinali201924@gmail.com">Send an email <span>↗</span></a>
+          </Rv>
         </div>
-        <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pt-20 md:px-8 md:pt-28">
-          <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8">
-            <div className="col-span-12 lg:col-span-8">
-              <div className={`${mono} text-[11px] text-glow`}>05 — Contact</div>
-              <h2 className="mt-6 text-[14vw] text-fg md:text-[96px]">Let's build<span className="text-glow">.</span></h2>
-            </div>
-            <div className="col-span-12 lg:col-span-4 lg:pb-3">
-              <p className="max-w-sm text-sm">Open to AI engineering, LLM systems and research collaborations. Send a note and I will get back to you.</p>
-              <a href="mailto:zeinali201924@gmail.com" className={`btn ${mono} mt-6 inline-flex items-center gap-3 rounded-full bg-red px-7 py-4 text-[12px] font-medium text-white hover:bg-glow`}>Send an email <span>→</span></a>
-            </div>
+        <div className="directory">
+          <div className="signature" aria-hidden="true">
+            {'OMOIKANE'.split('').map((letter,i) => <span key={i} style={{ animationRangeStart: `entry ${i*6}%` }}>{letter}</span>)}
           </div>
-
-          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-line bg-line backdrop-blur md:grid-cols-12">
-            <div onMouseMove={spot} className="cell bg-ink/85 p-6 md:col-span-5 md:p-8">
-              <div className={`${mono} flex justify-between text-[11px]`}><span>Email</span><Copy text="zeinali201924@gmail.com" label="Copy" /></div>
-              <a href="mailto:zeinali201924@gmail.com" className="disp mt-6 block break-all text-2xl text-fg transition-colors hover:text-glow">zeinali201924@gmail.com</a>
-            </div>
-            <div onMouseMove={spot} className="cell bg-ink/85 p-6 md:col-span-3 md:p-8">
-              <div className={`${mono} flex justify-between text-[11px]`}><span>Phone</span><Copy text="+963 957 881908" label="Copy" /></div>
-              <a href="tel:+963957881908" className="disp mt-6 block text-2xl text-fg transition-colors hover:text-glow">+963 957 881908</a>
-            </div>
-            <div onMouseMove={spot} className="cell bg-ink/85 p-6 md:col-span-4 md:p-8">
-              <div className={`${mono} flex justify-between text-[11px]`}><span>LinkedIn</span><span className="text-glow">↗</span></div>
-              <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228" target="_blank" rel="noopener noreferrer" className="disp mt-6 block text-2xl text-fg transition-colors hover:text-glow">/in/zain-al-abideen-ali</a>
-            </div>
+          <div className="columns">
+            <Rv><h3>Zain Al-Abideen Ali</h3><p>AI Engineer</p><p>Remote &amp; on-site</p></Rv>
+            <Rv d={80}><h3>Contact</h3>
+              <div><a href="mailto:zeinali201924@gmail.com">zeinali201924@gmail.com</a> <Copy text="zeinali201924@gmail.com" label="Copy" /></div>
+              <div><a href="tel:+963957881908">+963 957 881908</a> <Copy text="+963 957 881908" label="Copy" /></div>
+            </Rv>
+            <Rv d={160}><h3>Explore</h3><nav>{links.slice(0,-1).map(l => <a key={l} href={'#'+l.toLowerCase()}>{l}</a>)}</nav></Rv>
+            <Rv d={240}><h3>Connect</h3>
+              <a href="https://github.com/OMOIKANE47">GitHub ↗</a>
+              <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
+            </Rv>
           </div>
-
-          <div className="select-none pt-10 text-center md:pt-14" aria-hidden>
-            <div className="disp text-[11vw] leading-[.95] tracking-tight text-transparent transition-all duration-700 hover:text-red/40 md:text-[112px]" style={{ WebkitTextStroke: '1px rgba(255,255,255,0.28)' }}>Zain Al-Abideen Ali</div>
-          </div>
-
-          <div className={`${mono} flex flex-col items-start justify-between gap-4 border-t border-line py-6 text-[10px] md:flex-row md:items-center`}>
-            <span>© 2026 Zain Al-Abideen Ali</span>
-            <nav className="flex flex-wrap gap-x-6 gap-y-2">{links.map((l) => <a key={l} href={`#${l.toLowerCase()}`} className="text-fg/70 transition-colors hover:text-glow">{l}</a>)}</nav>
-            <span className="flex items-center gap-2 text-fg"><span className="h-1.5 w-1.5 rounded-full bg-glow" />Available · Remote & on-site</span>
-            <a href="#top" className="flex items-center gap-2 text-fg transition-colors hover:text-glow">Back to top <span>↑</span></a>
-          </div>
+          <div className="credits"><span>© 2026 Zain Al-Abideen Ali</span><a href="#top">Back to top ↑</a></div>
         </div>
       </footer>
     </div>
