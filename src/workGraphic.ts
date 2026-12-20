@@ -15,8 +15,6 @@ const server = 'M-14 -12H14V-2H-14ZM-14 2H14V12H-14ZM-9 -7H-5M-9 7H-5'
 const star = 'M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4ZM-10 -10L10 10M10 -10L-10 10'
 const signal = 'M-14 -3V3M-7 -8V8M0 -15V15M7 -10V10M14 -4V4'
 const phone = 'M-8 -14H8V14H-8ZM-3 10H3M-3 -10H3'
-const frames = 'M-13 12H6V-7H-13ZM-8 -12H12V7M-9 7L-4 1L0 5L3 2'
-const target = 'M0 -16V-6M0 16V6M-16 0H-6M16 0H6M0 -11A11 11 0 1 1 0 11A11 11 0 1 1 0 -11'
 
 const story: Plan = {
   title: 'Story Master',
@@ -66,26 +64,7 @@ const virtuoso: Plan = {
   ],
 }
 
-const mri: Plan = {
-  title: 'MRI Augmentation',
-  stages: [
-    { title: 'Source images', glyph: frames, rows: [
-      ['Brain MRI scans', 'Existing imaging dataset'],
-      ['Rare cases', 'Tumors and lesions'],
-    ] },
-    { title: 'Conditioning', glyph: target, rows: [
-      ['Target finding', 'Tumor or lesion type', true],
-      ['Conditional diffusion', 'Synthetic image generation', true],
-    ] },
-    { title: 'Augmentation', glyph: frames, rows: [
-      ['Synthetic MRI', 'Images of rare cases', true],
-      ['Training set', 'Original and synthetic scans'],
-    ] },
-  ],
-  notes: [],
-}
-
-export const plans = { story, virtuoso, mri }
+export const plans = { story, virtuoso }
 export type ProjectKind = keyof typeof plans
 const escapeText = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -100,7 +79,6 @@ export function buildProjectSvg(which: ProjectKind, layout: 'wide' | 'narrow') {
     return { ...stage, height, x:wide ? 24 + i*(312+gap) : 14, y }
   })
   const height = wide ? 320 : panels[2].y + panels[2].height + 18
-  const legend = which === 'mri' ? 'Research focus' : 'My work'
   const content = panels.map(({x,y,height:h,title,glyph,rows}, i) => {
     const blocks = rows.map(([name,detail,mine],j) => `
       <g transform="translate(14 ${72 + j*64})">
@@ -114,7 +92,7 @@ export function buildProjectSvg(which: ProjectKind, layout: 'wide' | 'narrow') {
       <g transform="translate(0 ${wide ? h/2 : 0})" fill="none" stroke="#d6af6b" stroke-width="1.5">
         <path d="${link}"/>
         <path d="${wide ? 'M351 -5l8 5 -8 5' : `M151 ${h+39}l5 8 5 -8`}"/>
-        ${which !== 'mri' && (i === 0 || which === 'virtuoso') ? `<path d="${wide ? 'M321 -5l-8 5 8 5' : `M151 ${h+9}l5 -8 5 8`}"/>` : ''}
+        ${(i === 0 || which === 'virtuoso') ? `<path d="${wide ? 'M321 -5l-8 5 8 5' : `M151 ${h+9}l5 -8 5 8`}"/>` : ''}
       </g>`
     return `<g transform="translate(${x} ${y})">
       <path d="M0 10L10 0H302L312 10V${h-10}L302 ${h}H10L0 ${h-10}Z" fill="#160f0e" stroke="#846843"/>
@@ -129,6 +107,6 @@ export function buildProjectSvg(which: ProjectKind, layout: 'wide' | 'narrow') {
     <rect width="100%" height="100%" fill="#100b0b"/>
     ${content}
     <path d="M${wide?24:14} ${height+10}l4 -6 4 6 -4 6Z" fill="#ecc984"/>
-    <text x="${wide?42:32}" y="${height+15}" font-size="14" fill="#e1c08b">${legend}</text>
+    <text x="${wide?42:32}" y="${height+15}" font-size="14" fill="#e1c08b">My work</text>
   </svg>`.replace(/^ +$/gm, '')
 }

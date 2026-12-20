@@ -65,10 +65,22 @@ function Diagram({ nodes, fig, hot }: { nodes: string[]; fig: string; hot: numbe
   )
 }
 
-type Status = 'Complete' | 'In process' | 'Retired'
-function Project(p: { art: ProjectKind; status: Status; n: string; title: string; sub: string; nodes: string[]; problem: string; craft: string; outcome: string; stack: string[]; hot?: number[] }) {
+type ProjectProps = {
+  n: string
+  title: string
+  sub: string
+  problem: string
+  craft: string
+  outcome: string
+  stack: string[]
+} & (
+  | { art: ProjectKind; status: 'Complete'; nodes: string[]; hot: number[] }
+  | { art: 'mri'; status: 'Incomplete' }
+)
+
+function Project(p: ProjectProps) {
   const [expanded, setExpanded] = useState(false)
-  const plate = expanded && <DiagramPlate which={p.art} label={p.title + ' architecture'} />
+  const details = p.art === 'mri' ? 'research notes' : 'case study'
   return (
     <article className="project">
       <div className="projectFace">
@@ -78,28 +90,22 @@ function Project(p: { art: ProjectKind; status: Status; n: string; title: string
           <h3>{p.title}</h3>
           <p>{p.outcome}</p>
           <div className="flex flex-wrap gap-2">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
-          <div className="projectActions">
-            <button aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
-              {expanded ? 'Close case study' : 'Explore case study'} <span aria-hidden="true">+</span>
-            </button>
-            {p.art === 'mri' && <a href={`${import.meta.env.BASE_URL}work-mri.svg`} target="_blank" rel="noopener">
-              View SVG diagram <span aria-hidden="true">↗</span>
-            </a>}
-          </div>
+          <button aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Close' : 'Explore'} {details} <span aria-hidden="true">+</span>
+          </button>
         </div>
       </div>
       <div className={'faq-body' + (expanded ? ' open' : '')} id={p.art} inert={!expanded}>
         <div className="overflow-hidden">
-          {p.art === 'mri' && plate}
-          <div className="case">
+          <div className={p.art === 'mri' ? 'case research' : 'case'}>
             <div>
               <h4>{p.sub}</h4>
               <strong>Challenge</strong><p>{p.problem}</p>
               <strong>Approach</strong><p>{p.craft}</p>
             </div>
-            <Diagram nodes={p.nodes} fig={`FIG. 0${p.n}`} hot={p.hot ?? [1, 2, 3]} />
+            {p.art !== 'mri' && <Diagram nodes={p.nodes} fig={`FIG. 0${p.n}`} hot={p.hot} />}
           </div>
-          {p.art !== 'mri' && plate}
+          {expanded && p.art !== 'mri' && <DiagramPlate which={p.art} label={p.title + ' architecture'} />}
         </div>
       </div>
     </article>
@@ -286,11 +292,10 @@ export default function App() {
           craft="Custom web-scraping pipelines build the lyric corpus, GPT-2 is fine-tuned for lyric generation, and sharing and collaboration features sit inside a mobile-first interface."
           outcome="A mobile-first app where users turn a text prompt into music and lyrics, then post it, get likes and comments, and add friends."
           stack={['Web Scraping', 'GPT-2', 'Fine-Tuning', 'React Native', 'Social Layer']} />
-        <Project art="mri" status="Retired" n="3" title="MRI Augmentation" sub="Conditional Diffusion-based Brain MRI Augmentation for Rare Tumor and Lesion Synthesis"
-          nodes={['Brain MRI scans', 'Tumor / lesion conditioning', 'Conditional diffusion model', 'Synthetic MRI', 'Augmented dataset']}
-          problem="Rare brain tumors and lesions are scarce in medical imaging datasets, which limits how well models can learn to detect them."
-          craft="A conditional diffusion model that generates synthetic brain MRI images of rare tumor and lesion types, used to augment training data."
-          outcome="Explored synthetic brain MRI generation to build a larger, more balanced dataset for rare cases, building on the diffusion research started with MICCAI. No longer in active development."
+        <Project art="mri" status="Incomplete" n="3" title="MRI Augmentation" sub="Synthetic brain MRI for rare tumors and lesions"
+          problem="Rare tumors and lesions are underrepresented in brain MRI datasets, which can make it harder for models to learn to recognize them."
+          craft="I explored how a conditional diffusion model could generate synthetic examples of specific tumors and lesions. The project ended before I completed the approach."
+          outcome="During my MICCAI mentorship, I explored whether synthetic brain scans could help address the shortage of training data for rare cases."
           stack={['Diffusion Models', 'Conditional Generation', 'Medical Imaging', 'MRI', 'PyTorch']} />
       </Chapter>
 

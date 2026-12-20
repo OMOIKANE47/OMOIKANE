@@ -15,15 +15,12 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
 .projectFace>* , .case>*,.skillLine>* { min-width:0 }
 .projectInfo h3 { font-size:clamp(40px,5.1vw,88px); color:#f5e6cf; margin:22px 0 }
 .projectInfo p { margin-bottom:22px; max-width:48ch; font-size:clamp(15px,1.15vw,19px) }
-.projectActions { display:flex; flex-wrap:wrap; align-items:center; gap:0 28px }
-.projectActions a { color:#e7ca94; margin-top:26px; padding:10px 0; font-weight:550 }
-.projectActions a:hover { text-decoration:underline; text-underline-offset:5px }
-@media(max-width:480px) { .projectActions a { margin-top:6px } }
 .projectInfo button { display:flex; align-items:center; gap:20px; font-size:15px; color:white; font-weight:650; margin-top:26px; padding:6px 0; border-bottom:1px solid #dbbb80; transition:gap .4s }
 .projectInfo button:hover { gap:36px }
 .projectInfo button span { color:#dbbb80; font:26px Arial; transition:transform .4s }
 .projectInfo button[aria-expanded=true] span { transform:rotate(135deg) }
 .case { margin:50px 0 24px; align-items:start }
+.case.research { display:block; max-width:68ch }
 .case h4 { font-size:22px; color:white; font-weight:700 }
 .case strong { display:block; margin:24px 0 8px; color:#dbbb80 }
 .illustration {

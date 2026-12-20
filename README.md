@@ -14,7 +14,7 @@ npm run preview   # serve the production build
 - `src/index.css` — design tokens, Marcellus and Manrope, and hero styling
 - `src/sections.css` — section transitions, project layouts and footer
 - `src/ProjectArt.tsx` — original SVG project illustrations
-- `public/` — hero and footer art, favicon, standalone copies of all three diagrams
+- `public/` — hero and footer art, favicon, standalone copies of the Story Master and Virtuoso diagrams
 
 ## Deploy (GitHub Pages)
 
