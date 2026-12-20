@@ -15,6 +15,10 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
 .projectFace>* , .case>*,.skillLine>* { min-width:0 }
 .projectInfo h3 { font-size:clamp(40px,5.1vw,88px); color:#f5e6cf; margin:22px 0 }
 .projectInfo p { margin-bottom:22px; max-width:48ch; font-size:clamp(15px,1.15vw,19px) }
+.projectActions { display:flex; flex-wrap:wrap; align-items:center; gap:0 28px }
+.projectActions a { color:#e7ca94; margin-top:26px; padding:10px 0; font-weight:550 }
+.projectActions a:hover { text-decoration:underline; text-underline-offset:5px }
+@media(max-width:480px) { .projectActions a { margin-top:6px } }
 .projectInfo button { display:flex; align-items:center; gap:20px; font-size:15px; color:white; font-weight:650; margin-top:26px; padding:6px 0; border-bottom:1px solid #dbbb80; transition:gap .4s }
 .projectInfo button:hover { gap:36px }
 .projectInfo button span { color:#dbbb80; font:26px Arial; transition:transform .4s }
@@ -37,11 +41,11 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
 }
 .glint { animation:shimmer 4s ease-in-out infinite alternate }
 @keyframes shimmer { from { opacity:.15 } to { opacity:1 } }
-.slice { animation:slice 5s ease-in-out infinite alternate }
-@keyframes slice { from { transform:translateY(-108px) } to { transform:translateY(108px) } }
+.orbit { animation:orbit 120s linear infinite }
+@keyframes orbit { to { transform:rotate(360deg) } }
 .wave { animation:wave 4s ease-in-out infinite alternate }
 
-@keyframes wave { from { transform:scaleY(.58) } to { transform:scaleY(1.05) } }
+@keyframes wave { from { transform:scaleY(.5) } to { transform:scaleY(.91) } }
 .edition { color:#dcbd89; font-size:11px; letter-spacing:.24em; text-transform:uppercase }
 .material { color:#cbbda4; letter-spacing:.08em }
 .material:not(:last-child)::after { content:'·'; padding-left:8px; color:#d5b678 }

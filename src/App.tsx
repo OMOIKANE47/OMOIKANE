@@ -68,6 +68,7 @@ function Diagram({ nodes, fig, hot }: { nodes: string[]; fig: string; hot: numbe
 type Status = 'Complete' | 'In process' | 'Retired'
 function Project(p: { art: ProjectKind; status: Status; n: string; title: string; sub: string; nodes: string[]; problem: string; craft: string; outcome: string; stack: string[]; hot?: number[] }) {
   const [expanded, setExpanded] = useState(false)
+  const plate = expanded && <DiagramPlate which={p.art} label={p.title + ' architecture'} />
   return (
     <article className="project">
       <div className="projectFace">
@@ -77,13 +78,19 @@ function Project(p: { art: ProjectKind; status: Status; n: string; title: string
           <h3>{p.title}</h3>
           <p>{p.outcome}</p>
           <div className="flex flex-wrap gap-2">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
-          <button aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
-            {expanded ? 'Close case study' : 'Explore case study'} <span aria-hidden="true">+</span>
-          </button>
+          <div className="projectActions">
+            <button aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
+              {expanded ? 'Close case study' : 'Explore case study'} <span aria-hidden="true">+</span>
+            </button>
+            {p.art === 'mri' && <a href={`${import.meta.env.BASE_URL}work-mri.svg`} target="_blank" rel="noopener">
+              View SVG diagram <span aria-hidden="true">↗</span>
+            </a>}
+          </div>
         </div>
       </div>
       <div className={'faq-body' + (expanded ? ' open' : '')} id={p.art} inert={!expanded}>
         <div className="overflow-hidden">
+          {p.art === 'mri' && plate}
           <div className="case">
             <div>
               <h4>{p.sub}</h4>
@@ -92,7 +99,7 @@ function Project(p: { art: ProjectKind; status: Status; n: string; title: string
             </div>
             <Diagram nodes={p.nodes} fig={`FIG. 0${p.n}`} hot={p.hot ?? [1, 2, 3]} />
           </div>
-          {expanded && <DiagramPlate which={p.art} label={p.title + ' architecture'} />}
+          {p.art !== 'mri' && plate}
         </div>
       </div>
     </article>

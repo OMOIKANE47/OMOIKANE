@@ -50,61 +50,25 @@ function Die() {
 }
 
 function Sound() {
-  return <>
-    <g stroke="#c89a5c" strokeOpacity=".38" strokeWidth=".75">
-      <circle r="148"/><circle r="140" strokeDasharray="1 4" strokeWidth="4"/>
-      <path d="M-250 0H250M0 -156V156" strokeDasharray="1 7" />
-    </g>
-    {[-1,1].map(side => <g key={side} transform={`scale(1 ${side})`}>
-      {sequence(32).map(i => {
-        const a = i / 31
-        const height = 37 + 121*a
-        return <path className="wave" key={i}
-          stroke={side === 1 ? 'url(#virtuoso-gold)' : '#e19774'}
-          opacity={side === 1 ? .9 : .55} strokeWidth={i%8 ? 1 : 1.8}
-          style={{animationDelay: (i * -.094 + side * .62) + 's'}}
-          d={`M-262 0 C-185 0 -173 ${-height} -111 ${-height*.68} S-32 ${height} 49 ${height*.67} S141 ${-height*1.17} 202 ${-height*.19} Q225 0 262 0`} />
-      })}
-    </g>)}
-    <g fill="#f3d9a5" stroke="none">
-      {sequence(55).map(i => {
-        const h = 2 + 25*Math.cos(i*.37)**2*Math.sin(i*Math.PI/54)**2
-        return <path key={i} d={`M${(i-27)*9} ${-h}l1.5 ${h} -1.5 ${h} -1.5 ${-h}Z`} />
-      })}
-    </g>
-  </>
+  return <>{sequence(39).map(i => {
+    const y = (i - 19) * 5
+    return <path className="wave" key={i} style={{animationDelay: i * -.09 + 's'}}
+      d={`M-300 0 C-160 ${y} -175 ${-195+y} -65 ${y*.55} S60 ${175-y*2} 135 ${-y*.7} Q200 ${-104+y} 300 0`} />
+  })}</>
 }
 
 function Scan() {
-  // Engraved cerebral folds in a stylised axial view.
-  const outline = 'M6 -99Q7 -138 43 -127Q67 -124 76 -98Q98 -93 98 -68Q117 -54 109 -26Q124 -3 110 17Q117 48 94 62Q97 92 70 99Q59 127 32 126Q6 126 7 99L11 55Q17 32 8 13Q1 -10 8 -35Z'
-  const folds = [
-    'M16 -91Q20 -124 43 -116T63 -85Q60 -74 72 -68',
-    'M22 -65Q11 -84 32 -96T50 -81Q34 -77 33 -61T15 -41',
-    'M74 -98Q70 -86 82 -81T87 -53Q84 -37 71 -40T53 -58Q53 -65 45 -68',
-    'M98 -68Q94 -57 99 -45T85 -23Q63 -16 61 -5',
-    'M109 -26Q93 -21 96 -9T90 10Q75 15 77 30',
-    'M110 17Q102 5 97 24T72 45Q60 47 62 68',
-    'M94 62Q77 50 76 72T52 85Q36 81 36 95T54 104',
-    'M70 99Q41 122 24 106T29 74Q44 67 34 49',
-    'M16 87Q13 65 23 61M42 -49Q21 -29 25 -15M20 6Q18 20 29 24',
-  ]
   return <>
-    <Dial/>
-    {[-1,1].map(side => <g key={side} transform={`scale(${side} 1)`} strokeLinecap="round">
-      <path d={outline} fill="#631e2d" strokeWidth="2" />
-      {[.93,.84,.74,.62,.51].map(scale => <path key={scale} d={outline}
-        transform={`translate(${(1-scale)*54} 0) scale(${scale})`} strokeOpacity=".23" />)}
-      {folds.map(d => <g key={d}>
-        <path d={d} stroke="#280812" strokeWidth="8"/>
-        <path d={d} strokeWidth="1.6"/>
-      </g>)}
-      <path d="M16 -26Q43 -58 51 -28Q54 -17 43 -4Q32 15 51 39Q55 66 43 48Q13 25 24 0Q35 -22 16 -26Z" fill="#210912" strokeWidth="1.6"/>
-    </g>)}
-    <g className="slice">
-      <path d="M-137 0H137" stroke="#f8e6bf" strokeWidth=".8"/>
-      <path d="M-142 -4l6 4 -6 4M142 -4l-6 4 6 4" fill="#edd6a4"/>
+    <circle r="164" strokeOpacity=".6"/>
+    <circle r="158" strokeWidth=".6"/>
+    <g className="orbit">
+      {sequence(120).map(i => <path key={i} transform={`rotate(${i*3})`}
+        strokeWidth={i%10 ? 1 : 2.2} d={i%10 ? 'M0 -156v4' : 'M0 -156v12'} />)}
     </g>
+    {[-1,1].map(side => <g key={side} transform={`scale(${side} 1)`}>
+      {sequence(23).map(i => <path key={i} transform={`translate(${i*1.65} 0) scale(${1-i*.039})`}
+        d="M5 -104 C8 -163 67 -133 78 -96 C105 -96 121 -30 105 -9 C133 16 108 81 85 80 C76 130 23 148 10 110 Q-2 86 13 44 Q27 17 6 -6 Z" />)}
+    </g>)}
   </>
 }
 
@@ -119,13 +83,13 @@ export const ProjectArt = memo(function ProjectArt({ kind }: { kind: Art }) {
     e.currentTarget.style.removeProperty('--tilt')
     e.currentTarget.style.removeProperty('--pitch')
   }}>
-    <svg viewBox="-270 -190 540 380" fill="none" stroke={`url(#${kind}-gold)`} strokeWidth="1.2">
-      <defs>
-        <linearGradient id={kind+'-gold'} gradientUnits="userSpaceOnUse" x1="-140" y1="-80" x2="139" y2="92">
+    <svg viewBox="-270 -190 540 380" fill="none" stroke={kind === 'story' ? 'url(#story-gold)' : '#dfbd7b'} strokeWidth="1.2">
+      {kind === 'story' && <defs>
+        <linearGradient id="story-gold" gradientUnits="userSpaceOnUse" x1="-140" y1="-80" x2="139" y2="92">
           {['#b7894d','#fff0bc','#d09b52','#ffe1a0','#b48953'].map((stopColor,i) =>
             <stop key={i} offset={i*.25} stopColor={stopColor} />)}
         </linearGradient>
-      </defs>
+      </defs>}
       {[-1,1].flatMap(x => [-1,1].map(y => <g key={x+','+y} transform={`scale(${x} ${y})`} stroke="#dbb978" strokeOpacity=".7">
         <path d="M181 178H250V111 M213 178V162H235V140H250" strokeWidth=".8"/>
         <path d="M231 147Q203 150 184 174Q196 148 231 147M220 125Q227 139 231 147Q218 141 220 125" fill="#c69a5e"/>
