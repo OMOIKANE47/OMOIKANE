@@ -29,7 +29,7 @@ function Rv({ children, className = '', d = 0 }: { children: React.ReactNode; d?
 }
 
 function Pill({ children }: { children: React.ReactNode }) {
-  return <span className={`${mono} inline-block rounded-full border border-line px-3 py-1 text-[10px] text-fg/80 transition-colors hover:border-glow hover:text-fg`}>{children}</span>
+  return <span className={`${mono} inline-block material text-[11px] text-fg/80 transition-colors hover:border-glow hover:text-fg`}>{children}</span>
 }
 
 function Head({ k, title, note }: { k: string; title: string; note?: string }) {
@@ -46,14 +46,14 @@ function Head({ k, title, note }: { k: string; title: string; note?: string }) {
 
 function Diagram({ nodes, fig, hot }: { nodes: string[]; fig: string; hot: number[] }) {
   return (
-    <div onMouseMove={spot} className="spot in rounded-2xl border border-line bg-L1/80 p-5 backdrop-blur md:p-7">
-      <div className={`${mono} mb-5 flex justify-between text-[10px]`}><span>{fig}</span><span className="text-glow">● red = my work</span></div>
+    <div onMouseMove={spot} className="spot in rounded-sm border border-line bg-L1/80 p-5 backdrop-blur md:p-7">
+      <div className={`${mono} mb-5 flex justify-between text-[10px]`}><span>{fig}</span><span className="text-glow">Highlighted steps are my work</span></div>
       <ol>
         {nodes.map((n, i) => (
           <li key={n} style={{ '--i': i } as React.CSSProperties} className="node relative flex items-center gap-4 py-2.5">
             {i < nodes.length - 1 && <span className="flow" />}
-            <span className={`${mono} grid h-6 w-6 place-items-center rounded-full border text-[9px] ${hot.includes(i) ? 'border-red bg-red text-white' : 'border-line text-mute'}`}>{i + 1}</span>
-            <span className="flex-1 rounded-lg border border-line bg-L2 px-3 py-2 text-sm text-fg transition-all hover:translate-x-1 hover:border-glow/60">{n}</span>
+            <span className={`${mono} grid h-6 w-6 place-items-center rounded-full border text-[9px] ${hot.includes(i) ? 'border-glow bg-red text-white' : 'border-line text-mute'}`}>{i + 1}</span>
+            <span className="flex-1 rounded-sm border border-line bg-L2 px-3 py-2 text-sm text-fg transition-all hover:translate-x-1 hover:border-glow/60">{n}</span>
           </li>
         ))}
       </ol>
@@ -62,20 +62,6 @@ function Diagram({ nodes, fig, hot }: { nodes: string[]; fig: string; hot: numbe
 }
 
 type Status = 'Complete' | 'In process' | 'Retired'
-function StatusBadge({ s }: { s: Status }) {
-  const tone = s === 'Complete' ? 'border-glow/60 text-fg' : s === 'In process' ? 'border-[#2d4a8a] bg-L3 text-fg' : 'border-line text-mute'
-  const dot = s === 'Complete' ? 'bg-glow' : s === 'In process' ? 'bg-[#6f93e6]' : 'border border-mute'
-  return (
-    <span className={`${mono} inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] ${tone}`}>
-      <span className="relative flex h-1.5 w-1.5">
-        {s === 'In process' && <span className="absolute h-full w-full animate-ping rounded-full bg-[#6f93e6] opacity-70" />}
-        <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-      </span>
-      {s}
-    </span>
-  )
-}
-
 function Project(p: { art: 'story' | 'virtuoso' | 'mri'; status: Status; n: string; title: string; sub: string; nodes: string[]; problem: string; craft: string; outcome: string; stack: string[]; hot?: number[] }) {
   const [expanded, setExpanded] = useState(false)
   return (
@@ -83,7 +69,7 @@ function Project(p: { art: 'story' | 'virtuoso' | 'mri'; status: Status; n: stri
       <div className="projectFace">
         <ProjectArt kind={p.art} />
         <Rv className="projectInfo">
-          <StatusBadge s={p.status} />
+          <div className="edition">Study {["I","II","III"][Number(p.n)-1]} &nbsp; · &nbsp; {p.status}</div>
           <h3>{p.title}</h3>
           <p>{p.outcome}</p>
           <div className="flex flex-wrap gap-2">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
@@ -141,7 +127,7 @@ function DiagramPlate({ which, label }: { which: 'virtuoso' | 'story'; label: st
   }, [])
   const [ref, live] = useIn<HTMLDivElement>()
   return (
-    <div ref={ref} className={`plate relative overflow-x-auto rounded-2xl border border-line bg-[#06060a] ${live ? 'live' : ''}`} aria-label={label}>
+    <div ref={ref} className={`plate relative overflow-x-auto rounded-sm border border-line bg-[#06060a] ${live ? 'live' : ''}`} aria-label={label}>
       <div className="min-w-[600px] [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: buildProjectSvg(which, wide ? 'wide' : 'narrow') }} />
     </div>
   )
@@ -218,9 +204,7 @@ export default function App() {
     <div className="min-h-screen bg-ink">
       <header className={open ? 'solid' : undefined}>
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
-          <svg width="35" height="32" viewBox="0 0 35 32" fill="currentColor" aria-hidden="true">
-            <path d="M6 2h29L14 23H4L18 9H0zM0 30l5-5h28l-5 5z"/>
-          </svg> Omoikane
+          <img src={`${import.meta.env.BASE_URL}owl.svg`} alt="" width="44" height="44" /> Omoikane
         </a>
         <nav id="navigation" className={open ? 'expanded' : ''}>
           {links.map(l => <a key={l} href={`#${l.toLowerCase()}`} aria-current={active === l.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>{l}</a>)}
@@ -238,18 +222,18 @@ export default function App() {
           }
         }}>
           <div className="art" ref={art} aria-hidden="true">
-            <img src={`${import.meta.env.BASE_URL}athena.png`} alt="" fetchPriority="high" />
-            {Array.from({length: 32}, (_, i) => <i key={i} style={{left: (i * 37 % 100) + '%', animationDelay: -i * .71 + 's', animationDuration: 7 + i % 8 + 's'}} />)}
+            <img src={`${import.meta.env.BASE_URL}pallas.webp`} alt="" fetchPriority="high" />
+
           </div>
           <div className="intro">
-            <div className="role fade">AI Engineer</div>
+            <div className="role fade">Artificial Intelligence Engineer</div>
             <h1>{['Zain', 'Al-Abideen Ali'].map((line,i) =>
-              <span className="mask" key={line}><span style={D(90+i*130)}>{line}{i === 1 && <b>.</b>}</span></span>
+              <span className="mask" key={line}><span style={D(90+i*130)}>{line}</span></span>
             )}</h1>
-            <p className="fade" style={D(380)}>I build AI systems, from fine-tuned language models to machine learning pipelines that run in the cloud.</p>
+            <p className="fade" style={D(380)}>I design and build AI systems, from fine-tuning language models to deploying them in the cloud.</p>
             <div className="actions fade" style={D(500)}>
-              <a className="btn" href="#work">View work <span>↓</span></a>
-              <a className="btn" href="#contact">Get in touch <span>↗</span></a>
+              <a className="btn" href="#work">Selected work <span>↓</span></a>
+              <a className="btn" href="#contact">Contact me <span>↗</span></a>
             </div>
           </div>
           <div className="rail">
@@ -261,12 +245,12 @@ export default function App() {
 
       {/* FEATURES */}
       <section id="practice" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-36">
-        <Head k="01 — Practice" title="What I build" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
+        <Head k="I   /   Practice" title="My practice" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
         <div className="disciplines">
           {feats.map(([k, t, d], i) => (
             <Rv key={k} d={i * 70} className="bg-ink">
               <div onMouseMove={spot} className="cell h-full p-7 md:p-9">
-                <div className={`${mono} text-[11px] text-glow`}>0{i + 1} / {k}</div>
+                <div className={`${mono} text-[11px] text-glow`}>{k}</div>
                 <h3 className="mt-14 text-3xl text-fg md:mt-20">{t}</h3>
                 <p className="mt-4 text-[13px]">{d}</p>
               </div>
@@ -277,14 +261,14 @@ export default function App() {
 
       {/* WORK */}
       <section id="work" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
-        <Head k="02 — Work" title="Selected work" />
+        <Head k="II   /   Work" title="Selected work" />
         <Project art="story" status="Complete" n="1" title="Story Master" sub="AI-Powered Campaign Builder & Marketplace"
           hot={[1, 2, 3]} nodes={['DM prompt via Laravel web app', 'FastAPI REST layer', 'LoRA GPT-2 / T5 / Flan-T5 + prompt modules', 'PPO · DQN + fuzzy encounter balancer', 'Campaign marketplace']}
           problem="Tabletop D&D campaigns demand constant narrative invention and encounters that stay balanced as players adapt."
           craft="A narrative agent on LoRA fine-tuned GPT-2, T5 and Flan-T5, with PPO and DQN reinforcement learning plus fuzzy logic for dynamic encounter balancing and adaptive difficulty. Served by a FastAPI REST backend with prompt-engineering modules."
           outcome="A campaign builder and marketplace that generates coherent stories and tunes the challenge to the table in real time."
           stack={['LoRA', 'GPT-2', 'T5', 'Flan-T5', 'PPO', 'DQN', 'Fuzzy Logic', 'FastAPI']} />
-        <Project art="virtuoso" status="Complete" n="2" title="Virtuoso" sub="AI & Social Media Mobile App"
+        <Project art="virtuoso" status="Complete" n="2" title="Virtuoso" sub="Music creation and sharing"
           hot={[0, 2, 4]} nodes={['Scrapers: yt-dlp · Spotify · Genius', 'Song and lyric corpus', 'GPT-2 lyrics fine-tune', 'Flask AI server behind Laravel API', 'React Native app + social layer']}
           problem="Making music takes time, skill and money, and social platforms offer no easy way to create AI-generated music and share it."
           craft="Custom web-scraping pipelines build the lyric corpus, GPT-2 is fine-tuned for lyric generation, and sharing and collaboration features sit inside a mobile-first interface."
@@ -300,7 +284,7 @@ export default function App() {
 
       {/* EXPERIENCE */}
       <section id="experience" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
-        <Head k="03 — Experience" title="Experience & research" />
+        <Head k="III   /   Experience" title="Experience & research" />
         <div className="timeline">
           {jobs.map(([org, role, date, loc, impact]) => (
             <Rv key={org} className="position">
@@ -314,7 +298,7 @@ export default function App() {
 
       {/* STACK */}
       <section id="stack" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 pb-24 md:px-8 md:pb-36">
-        <Head k="04 — Stack" title="Technical stack" />
+        <Head k="IV   /   Stack" title="Tools & techniques" />
         {matrix.map(([cat, items], i) => (
           <Rv key={cat} className="skillLine" d={i*55}>
             <h3>{cat}</h3>
@@ -329,8 +313,8 @@ export default function App() {
         <div className="invitation">
           <div className="portrait" aria-hidden="true" />
           <Rv className="contactIntro">
-            <div className={mono}>05 / Contact</div>
-            <h2>Let’s build.</h2>
+            <div className={mono}>V   /   Contact</div>
+            <h2>Get in touch</h2>
             <p>Available for AI engineering, language model projects and research collaborations.</p>
             <a className="btn" href="mailto:zeinali201924@gmail.com">Send an email <span>↗</span></a>
           </Rv>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="#dfc18b">
+  <title>Owl of Athena</title>
+  <circle cx="40" cy="40" r="38" fill="#230911" stroke="#dfc18b" stroke-width="1.5"/>
+  <path id="wing" d="M12 19 Q31 20 39 34 L39 39 Q33 29 22 28 C16 42 23 51 35 50 L39 57 Q24 55 18 44 Q22 57 39 63 V68 Q14 58 14 35 L17 27 Z"/>
+  <use href="#wing" transform="translate(80 0) scale(-1 1)"/>
+  <path d="M27 17 Q40 9 53 17 Q44 21 40 29 Q36 21 27 17 M36 44 L40 39 44 44 40 54Z"/>
+  <g fill="none" stroke="#dfc18b" stroke-width="3">
+    <circle cx="29" cy="39" r="7"/><circle cx="51" cy="39" r="7"/>
+  </g>
+  <circle cx="29" cy="39" r="2.7"/><circle cx="51" cy="39" r="2.7"/>
+</svg>

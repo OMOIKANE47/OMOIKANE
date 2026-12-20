@@ -3,13 +3,13 @@
    Colours, fonts, radii and icon style are the portfolio's existing tokens. */
 
 const C = {
-  frame: '#06060a', panel: '#0a0a0d', l2: '#101015', navy: '#0f1a35',
-  red: '#8f1d30', glow: '#c8364d', fg: '#f2f0f0', mute: '#8d8d98', body: '#a4a4ae',
+  frame: '#100c0c', panel: '#170f0e', l2: '#221919', navy: '#38111b',
+  red: '#8f1d30', glow: '#d6ae6e', fg: '#f2f0f0', mute: '#8d8d98', body: '#a4a4ae',
 }
 const F = {
-  disp: "Oswald, 'Arial Narrow', sans-serif",
-  sans: "'Hanken Grotesk', system-ui, sans-serif",
-  mono: "'JetBrains Mono', ui-monospace, monospace",
+  disp: "Cormorant Garamond, 'Arial Narrow', sans-serif",
+  sans: "'Manrope Variable', system-ui, sans-serif",
+  mono: "'Manrope Variable', ui-monospace, monospace",
 }
 const LINE = 'stroke="#ffffff" stroke-opacity="0.11"'
 const PW = 740
@@ -208,16 +208,16 @@ ${role(60, 752, 1480)}`
 ${bullets(`${k}-bullets`, 50, 372, p.bullets)}
 ${role(50, 640, 700)}`
   }
-  const anim = `<defs><linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#c8364d" stop-opacity="0"/><stop offset=".5" stop-color="#c8364d" stop-opacity=".16"/><stop offset="1" stop-color="#c8364d" stop-opacity="0"/></linearGradient></defs><style>
+  const anim = `<defs><linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d6ae6e" stop-opacity="0"/><stop offset=".5" stop-color="#d6ae6e" stop-opacity=".16"/><stop offset="1" stop-color="#d6ae6e" stop-opacity="0"/></linearGradient></defs><style>
 .fl{stroke-dasharray:4 8;stroke-linecap:round;animation:dash 1.8s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-12}}
 .breathe{animation:breathe 5s ease-in-out infinite}
-@keyframes breathe{0%,100%{stroke:#fff;stroke-opacity:.11}50%{stroke:#c8364d;stroke-opacity:.5}}
+@keyframes breathe{0%,100%{stroke:#fff;stroke-opacity:.11}50%{stroke:#d6ae6e;stroke-opacity:.5}}
 .seq{animation:seq 6s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes seq{0%,30%,100%{stroke:#fff;stroke-opacity:.11}8%,18%{stroke:#c8364d;stroke-opacity:.9}}
+@keyframes seq{0%,30%,100%{stroke:#fff;stroke-opacity:.11}8%,18%{stroke:#d6ae6e;stroke-opacity:.9}}
 .orbit{stroke-dasharray:12 88;animation:orbit 9s linear infinite;opacity:.9}
 .pulse{animation:pulse 4.4s ease-in-out infinite}
-@keyframes pulse{0%,100%{stroke:#c8364d;stroke-opacity:.32}50%{stroke:#c8364d;stroke-opacity:.85}}
+@keyframes pulse{0%,100%{stroke:#d6ae6e;stroke-opacity:.32}50%{stroke:#d6ae6e;stroke-opacity:.85}}
 @keyframes orbit{to{stroke-dashoffset:-100}}
 .ico{animation:ico 3.6s ease-in-out infinite}
 @keyframes ico{0%,100%{opacity:.7}50%{opacity:1}}
@@ -225,7 +225,7 @@ ${role(50, 640, 700)}`
 @keyframes eq{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
 @media (prefers-reduced-motion:reduce){.fl,.breathe,.seq,.orbit,.ico,.eqb,.pulse{animation:none}.dot{display:none}}
 </style>`
-  const style = anim + (standalone ? `<style>@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500&amp;family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap');</style>` : '')
+  const style = anim + (standalone ? `<style>@import url('https://fonts.googleapis.com/css2?family=Cormorant Garamond:wght@500&amp;family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap');</style>` : '')
   dotN = 0
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${k}-svg-title">
 <title id="${k}-svg-title">${esc(p.title)}: architecture and what I built</title>
