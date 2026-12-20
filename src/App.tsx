@@ -75,7 +75,7 @@ type ProjectProps = {
   stack: string[]
 } & (
   | { art: ProjectKind; status: 'Complete'; nodes: string[]; hot: number[] }
-  | { art: 'mri'; status: 'Incomplete' }
+  | { art: 'mri'; status: 'Retired' }
 )
 
 function Project(p: ProjectProps) {
@@ -292,9 +292,9 @@ export default function App() {
           craft="Custom web-scraping pipelines build the lyric corpus, GPT-2 is fine-tuned for lyric generation, and sharing and collaboration features sit inside a mobile-first interface."
           outcome="A mobile-first app where users turn a text prompt into music and lyrics, then post it, get likes and comments, and add friends."
           stack={['Web Scraping', 'GPT-2', 'Fine-Tuning', 'React Native', 'Social Layer']} />
-        <Project art="mri" status="Incomplete" n="3" title="MRI Augmentation" sub="Synthetic brain MRI for rare tumors and lesions"
+        <Project art="mri" status="Retired" n="3" title="MRI Augmentation" sub="Synthetic brain MRI for rare tumors and lesions"
           problem="Rare tumors and lesions are underrepresented in brain MRI datasets, which can make it harder for models to learn to recognize them."
-          craft="I explored how a conditional diffusion model could generate synthetic examples of specific tumors and lesions. The project ended before I completed the approach."
+          craft="I explored how a conditional diffusion model could generate synthetic examples of specific tumors and lesions. The project is no longer in active development."
           outcome="During my MICCAI mentorship, I explored whether synthetic brain scans could help address the shortage of training data for rare cases."
           stack={['Diffusion Models', 'Conditional Generation', 'Medical Imaging', 'MRI', 'PyTorch']} />
       </Chapter>

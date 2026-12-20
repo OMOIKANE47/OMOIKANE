@@ -50,7 +50,7 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
 .position { grid-template-columns:1fr 1.6fr 2fr }
 .position>div { text-transform:uppercase; font:13px/1.9 var(--font-mono); color:#dbbb80 }
 .position h3,.skillLine h3 { font-size:clamp(30px,2.65vw,46px); color:#fdf8f3 }
-.position small { display:block; font:500 15px/1.5 var(--font-sans); color:#d0c4b5; margin-top:10px; text-transform:none }
+.position small { display:block; font:500 15px/1.5 var(--font-sans); color:#d0c4b5; margin-top:10px; text-transform:none; letter-spacing:.015em; word-spacing:.16em }
 .skillLine { grid-template-columns:35% 1fr; align-items:center }
 .skillLine span { font-size:12px; padding:6px 0; transition:background .3s,transform .3s }
 .skillLine span:hover { transform:translateY(-4px); color:#ebc886 }
