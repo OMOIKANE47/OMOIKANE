@@ -81,6 +81,15 @@ function usePageProgress() {
   return { active, progress }
 }
 
+// An anchor uses the page height at click time. Finish a resizing case study
+// before the browser measures the section below it for smooth scrolling.
+function settleCaseStudies(event: React.MouseEvent<HTMLElement>) {
+  if (!(event.target instanceof Element) || !event.target.closest('a[href^="#"]')) return
+  for (const panel of document.querySelectorAll('.faq-body')) {
+    for (const transition of panel.getAnimations()) transition.finish()
+  }
+}
+
 export function Header() {
   const { active, progress } = usePageProgress()
   const [open, setOpen] = useState(false)
@@ -106,6 +115,7 @@ export function Header() {
     <header
       ref={header}
       className={open ? 'menuOpen' : ''}
+      onClickCapture={settleCaseStudies}
       onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close() }}
       onKeyDown={e => {
         if (open && e.key === 'Escape') {
