@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" fill="#edce95">
+  <title>Zain Al-Abideen Ali</title>
+  <defs>
+    <!-- Curved rays of the mask alternate with the straight points of the star. -->
+    <g id="quarter">
+      <path d="M-3.1-26Q-1.6-31 0-50Q1.6-31 3.1-26Z"/>
+      <path id="flame" d="M6-26C13-32 6-37 16-43C10-36 19-31 12-24C9-21 6-23 6-26Z"/>
+      <use href="#flame" transform="rotate(45)"/>
+      <path d="M-2.6-26Q-1-30 0-41Q1-30 2.6-26Z" transform="rotate(45)"/>
+    </g>
+  </defs>
+  <use href="#quarter"/>
+  <use href="#quarter" transform="rotate(90)"/>
+  <use href="#quarter" transform="rotate(180)"/>
+  <use href="#quarter" transform="rotate(270)"/>
+  <circle r="26" fill="#210910" stroke="#edce95" stroke-width="2.2"/>
+  <path d="M-12-14H14V-12L-7 12C2 9 10 16 15 6L13 15C4 18-3 12-15 15V13L6-12H-4Q-10-12-14-5Z"/>
+  <path d="M-11-6Q-10 0-6 0Q-10 1-11 6Q-12 1-16 0Q-12 0-11-6Z"/>
+</svg>
