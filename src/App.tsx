@@ -259,10 +259,7 @@ export default function App() {
           }
         }}>
           <div className="art" ref={art} aria-hidden="true">
-            <picture>
-              <source media="(max-width:1000px), (max-width:1100px) and (max-aspect-ratio:9/10)" srcSet={`${import.meta.env.BASE_URL}solar.svg`} />
-              <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" onLoad={e => e.currentTarget.classList.add('loaded')} />
-            </picture>
+            <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" onLoad={e => e.currentTarget.classList.add('loaded')} />
           </div>
           <div className="intro">
             <div className="role fade"><Star />Artificial Intelligence Engineer</div>

@@ -1,6 +1,6 @@
 # Zain Al-Abideen Ali — Portfolio
 
-React 19, Vite and Tailwind CSS v4. OMOIKANE is the navigation title. On desktop the bronze sun figure stands before a burgundy velvet curtain. Smaller screens use the abstract sun from the browser tab. The original owl on books closes the contact section.
+React 19, Vite and Tailwind CSS v4. OMOIKANE is the navigation title. The bronze sun figure stands before a burgundy velvet curtain, framed in a gold arch on mobile. The original owl on books closes the contact section.
 
 [Desktop preview](docs/desktop.webp) · [Mobile preview](docs/mobile.webp)
 
@@ -16,7 +16,7 @@ npm run preview   # serve the production build
 - `src/index.css` — shared color palette for the site, inline SVGs and diagrams, Marcellus and Manrope, and hero styling
 - `src/sections.css` — section transitions, project layouts and footer
 - `src/ProjectArt.tsx` — original SVG project illustrations
-- `public/` — solar.svg for the favicon and mobile introduction, sun.webp for the desktop introduction, athenas-owl.webp for contact and standalone copies of the Story Master and Virtuoso diagrams. Vite regenerates these SVGs from the shared palette when the server starts or the site builds
+- `public/` — solar.svg for the favicon, sun.webp for the introduction, athenas-owl.webp for contact and standalone copies of the Story Master and Virtuoso diagrams. Vite regenerates these SVGs from the shared palette when the server starts or the site builds
 
 ## Deploy (GitHub Pages)
 
