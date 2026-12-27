@@ -4,12 +4,12 @@ type Art = 'story' | 'virtuoso' | 'mri'
 const sequence = (n: number) => Array.from({ length: n }, (_, i) => i)
 
 function Dial() {
-  return <g className="dial" stroke="#e1be7a">
+  return <g className="dial" stroke="var(--color-glow)">
     <circle r="175" strokeOpacity=".35" strokeWidth=".7" />
     <circle r="167" strokeDasharray="1 3.372" strokeWidth="6" strokeOpacity=".75" />
     <circle r="158" strokeWidth=".75" />
     {sequence(12).map(i => <g key={i} transform={`rotate(${i * 30})`}>
-      <path d="M0 -179 3 -167 0 -151 -3 -167Z" fill="#e6c587" strokeWidth=".5"/>
+      <path d="M0 -179 3 -167 0 -151 -3 -167Z" fill="var(--color-glow)" strokeWidth=".5"/>
       <path d="M-40 -145 Q0 -159 40 -145" strokeOpacity=".5" strokeWidth=".7"/>
     </g>)}
   </g>
@@ -25,25 +25,25 @@ function Die() {
   return <>
     <defs>
       <linearGradient id="garnet" x1="0" x2=".8" y2="1">
-        <stop stopColor="#e9b172"/><stop offset=".23" stopColor="#a73b3f"/>
-        <stop offset=".65" stopColor="#600f21"/><stop offset="1" stopColor="#1f0810"/>
+        <stop stopColor="var(--color-glow)"/><stop offset=".23" stopColor="var(--color-ruby)"/>
+        <stop offset=".65" stopColor="var(--color-burgundy)"/><stop offset="1" stopColor="var(--color-L1)"/>
       </linearGradient>
       <pattern id="etch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-        <path d="M0 0V4" stroke="#ffe0a2" strokeWidth=".8" />
+        <path d="M0 0V4" stroke="var(--color-light)" strokeWidth=".8" />
       </pattern>
     </defs>
     <Dial/>
     <g stroke="url(#story-gold)" strokeWidth="1.6" strokeLinejoin="round">
       {facets.map((d,i) => <g key={d}>
         <path d={d} fill="url(#garnet)"/>
-        <path d={d} fill={i%3 === 1 ? 'url(#etch)' : '#1c0310'} opacity={[.25,.4,.66][i%3]} />
+        <path d={d} fill={i%3 === 1 ? 'url(#etch)' : 'var(--color-L1)'} opacity={[.25,.4,.66][i%3]} />
       </g>)}
-      <path d="M0 -92 80 46 -80 46Z" fill="#360a16"/>
+      <path d="M0 -92 80 46 -80 46Z" fill="var(--color-wine)"/>
       <path d="M0 -76 66 38 -66 38Z" strokeWidth=".8" />
     </g>
-    <path d="M0 -54 3 -40 10 -37 3 -35 0 -24 -3 -35 -10 -37 -3 -40Z" fill="#e4bd7a" stroke="none"/>
+    <path d="M0 -54 3 -40 10 -37 3 -35 0 -24 -3 -35 -10 -37 -3 -40Z" fill="var(--color-glow)" stroke="none"/>
     <text y="23" textAnchor="middle" fill="url(#story-gold)" stroke="none" fontFamily="Marcellus,serif" fontSize="46">20</text>
-    <g className="glint" fill="#fff3cd" stroke="none">
+    <g className="glint" fill="var(--color-fg)" stroke="none">
       <path d="M-111 -87Q-110 -65 -94 -64Q-110 -63 -111 -41Q-112 -63 -128 -64Q-112 -65 -111 -87"/>
     </g>
   </>
@@ -83,16 +83,16 @@ export const ProjectArt = memo(function ProjectArt({ kind }: { kind: Art }) {
     e.currentTarget.style.removeProperty('--tilt')
     e.currentTarget.style.removeProperty('--pitch')
   }}>
-    <svg viewBox="-270 -190 540 380" fill="none" stroke={kind === 'story' ? 'url(#story-gold)' : '#dfbd7b'} strokeWidth="1.2">
+    <svg viewBox="-270 -190 540 380" fill="none" stroke={kind === 'story' ? 'url(#story-gold)' : 'var(--color-glow)'} strokeWidth="1.2">
       {kind === 'story' && <defs>
         <linearGradient id="story-gold" gradientUnits="userSpaceOnUse" x1="-140" y1="-80" x2="139" y2="92">
-          {['#b7894d','#fff0bc','#d09b52','#ffe1a0','#b48953'].map((stopColor,i) =>
+          {['var(--color-bronze)','var(--color-light)','var(--color-glow)','var(--color-light)','var(--color-bronze)'].map((stopColor,i) =>
             <stop key={i} offset={i*.25} stopColor={stopColor} />)}
         </linearGradient>
       </defs>}
-      {[-1,1].flatMap(x => [-1,1].map(y => <g key={x+','+y} transform={`scale(${x} ${y})`} stroke="#dbb978" strokeOpacity=".7">
+      {[-1,1].flatMap(x => [-1,1].map(y => <g key={x+','+y} transform={`scale(${x} ${y})`} stroke="var(--color-glow)" strokeOpacity=".7">
         <path d="M181 178H250V111 M213 178V162H235V140H250" strokeWidth=".8"/>
-        <path d="M231 147Q203 150 184 174Q196 148 231 147M220 125Q227 139 231 147Q218 141 220 125" fill="#c69a5e"/>
+        <path d="M231 147Q203 150 184 174Q196 148 231 147M220 125Q227 139 231 147Q218 141 220 125" fill="var(--color-bronze)"/>
       </g>))}
       {kind === 'story' ? <Die/> : kind === 'virtuoso' ? <Sound/> : <Scan/>}
     </svg>
