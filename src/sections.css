@@ -55,14 +55,14 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
 .skillLine span { font-size:12px; padding:6px 0; transition:background .3s,transform .3s }
 .skillLine span:hover { transform:translateY(-4px); color:var(--color-glow) }
 
-#contact { position:relative; color:var(--color-fg); isolation:isolate; background:var(--color-wine) }
+#contact { position:relative; color:var(--color-fg); isolation:isolate; background:var(--color-ink) }
 .invitation { min-height:78svh; display:flex; align-items:center; position:relative; padding:100px 8% 60px; isolation:isolate; overflow:clip }
 .portrait {
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:78% 24%; z-index:-2;
 }
 .invitation::before {
   content:''; position:absolute; inset:0; z-index:-1;
-  background:linear-gradient(to bottom,var(--color-ink),transparent 15%,transparent 68%,var(--color-wine)),linear-gradient(90deg,color-mix(in srgb, var(--color-ink) 53%, transparent),transparent 65%);
+  background:linear-gradient(to bottom,var(--color-ink),transparent 22%,transparent 65%,var(--color-ink) 98%),linear-gradient(90deg,color-mix(in srgb, var(--color-ink) 53%, transparent),transparent 65%);
 }
 #contact::before { content:''; position:absolute; inset:0; pointer-events:none; z-index:1; mix-blend-mode:screen; background:radial-gradient(360px circle at var(--sx,-999px) var(--sy,-999px),color-mix(in srgb, var(--color-glow) 19%, transparent),transparent) }
 .contactIntro { max-width:50%; font-size:13px }
@@ -70,7 +70,7 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
 .contactIntro p { max-width:370px; font-size:17px }
 .contactIntro a { display:inline-flex; gap:36px; align-items:center; margin-top:32px; border-radius:1px; background:var(--color-glow); color:var(--color-ink); font-weight:800; font-size:16px; padding:14px 22px }
 .contactIntro a:hover { background:var(--color-light); transform:translateY(-5px) }
-.directory { position:relative; margin-top:-3px; padding:0 8%; background:linear-gradient(var(--color-wine),var(--color-ink)) }
+.directory { position:relative; padding:0 8%; background:var(--color-ink) }
 .signature { overflow:clip; display:flex; justify-content:space-between; color:color-mix(in srgb, var(--color-glow) 33%, transparent); font:400 8.7vw/1.28 var(--font-display); letter-spacing:-.02em; user-select:none }
 .signature span { white-space:pre; transition:color .45s,translate .45s }
 .signature span:hover { color:color-mix(in srgb, var(--color-light) 75%, transparent); translate:0 -8% }
@@ -94,10 +94,9 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
   .case { margin:32px 0 16px }
   .position { gap:15px }
   .skillLine span { font-size:10px; padding:6px 0 }
-  .invitation { align-items:end; min-height:78svh; padding:42svh 6% 40px }
+  .invitation { align-items:end; min-height:78svh; padding:46svh 6% 40px }
   .portrait { height:65%; object-position:88% 24% }
-  .invitation::before { background:linear-gradient(var(--color-ink),transparent 12%,transparent 36%,var(--color-wine) 64%) }
-  .invitation { background:var(--color-wine); padding-top:46svh }
+  .invitation::before { background:linear-gradient(var(--color-ink),transparent 16%,transparent 36%,var(--color-ink) 63%) }
   .contactIntro { max-width:100% }
   .contactIntro h2 { font-size:13vw; margin:14px 0 }
   .contactIntro p { font-size:15px }
@@ -142,16 +141,16 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
 @media(prefers-reduced-motion:no-preference) {
   #top,.chapter,#contact { --enter:1; --leave:0; --arrival:clamp(0,calc(var(--enter) * 1.65),1) }
   /* The incoming edge arches above the previous surface and settles flat. */
-  .chapter, #contact {
+  .chapter {
     --arch:calc(min(10svh,8vw) * sin(var(--enter) * 180deg));
   }
-  .chapter::before,#contact::after {
+  .chapter::before {
     content:''; position:absolute; inset:auto 0 calc(100% - 1px);
     height:calc(var(--arch) + 1px); border-radius:50% 50% 0 0 / 100% 100% 0 0;
     background:var(--paper,var(--color-ink)); pointer-events:none;
   }
   /* At an 8% inset the ellipse rises by at least 54% of its height. */
-  .seam { translate:0 calc(-.34 * var(--arch)) }
+  .chapter .seam { translate:0 calc(-.34 * var(--arch)) }
   .heroPanel {
     transform:translateY(calc(53svh * var(--leave))) scale(calc(1 - .075 * var(--leave)));
     opacity:calc(1 - var(--leave) * .85);
@@ -163,18 +162,20 @@ main h2 { line-height:1.12; font-size:clamp(40px,5.3vw,90px) }
   }
   .rail { translate:0 calc(-53svh * var(--leave)); opacity:calc(1 - 5 * var(--leave)) }
   .rail:focus-within,.intro:focus-within { opacity:1 }
-  .sheet {
+  .chapter:not(#stack) .sheet {
     transform-origin:50% 100%;
     transform:translateY(calc(var(--leave) * 22svh)) scale(calc(1 - .04 * var(--leave)));
     opacity:calc(1 - .52 * var(--leave));
   }
+  /* Keep the last skills visible as the owl fades in on the same ink surface. */
+  #stack .sheet { opacity:calc(1 - .35 * var(--leave)) }
   .seam::before,.seam::after { scale:var(--arrival) 1 }
   .seam svg { scale:calc(.58 + var(--arrival) * .42); rotate:calc((var(--arrival) - 1) * 135deg) }
   .chapterTitle,.contactIntro {
     translate:calc((var(--arrival) - 1) * 6vw) calc((1 - var(--arrival)) * 8svh);
   }
   .chapterTitle + * { opacity:calc(.45 + .55 * var(--arrival)) }
-  .portrait { transform-origin:76% 34%; scale:calc(1.32 - .32 * var(--enter)) }
+  .portrait { transform-origin:76% 34%; scale:calc(1.1 - .1 * var(--enter)); opacity:var(--arrival) }
   @supports (animation-timeline:view()) {
     .signature span {
       animation:lift linear both; animation-timeline:view(); animation-range-end:entry 100%;

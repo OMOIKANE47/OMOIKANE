@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+  <defs>
+    <linearGradient id="bronze" x2=".35" y2="1">
+      <stop stop-color="#ffe4ae"/>
+      <stop offset=".55" stop-color="#e4b575"/>
+      <stop offset="1" stop-color="#b87b42"/>
+    </linearGradient>
+    <path id="ray" d="M-5-21C-8-33 7-35 1-49C15-37 1-31 5-21A22 22 0 0 0-5-21Z"/>
+    <g id="quarter">
+      <use href="#ray"/>
+      <use href="#ray" transform="rotate(30)"/>
+      <use href="#ray" transform="rotate(60)"/>
+    </g>
+  </defs>
+  <g fill="url(#bronze)">
+    <use href="#quarter"/>
+    <use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/>
+    <use href="#quarter" transform="rotate(270)"/>
+    <path fill-rule="evenodd" d="M0-19a19 19 0 1 1 0 38 19 19 0 1 1 0-38ZM0-15Q2-2 14 0 2 2 0 15-2 2-14 0-2-2 0-15Z"/>
+  </g>
+</svg>

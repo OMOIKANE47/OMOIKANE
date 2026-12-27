@@ -237,7 +237,12 @@ export default function App() {
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
           OMOIKANE
         </a>
-        <button ref={menu} aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close ×' : 'Menu ☰'}</button>
+        <button ref={menu} aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Close' : 'Menu'}
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d={open ? 'M4 4L16 16M16 4L4 16' : 'M1 7H19M1 13H19'} />
+          </svg>
+        </button>
         <nav id="navigation" aria-label="Main" className={open ? 'expanded' : ''}>
           {links.map(l => <a key={l} href={`#${l.toLowerCase()}`} aria-current={active === l.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>{l}</a>)}
         </nav>
@@ -254,8 +259,10 @@ export default function App() {
           }
         }}>
           <div className="art" ref={art} aria-hidden="true">
-            <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" onLoad={e => e.currentTarget.classList.add('loaded')} />
-
+            <picture>
+              <source media="(max-width:1000px), (max-width:1100px) and (max-aspect-ratio:9/10)" srcSet={`${import.meta.env.BASE_URL}solar.svg`} />
+              <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" onLoad={e => e.currentTarget.classList.add('loaded')} />
+            </picture>
           </div>
           <div className="intro">
             <div className="role fade"><Star />Artificial Intelligence Engineer</div>
@@ -271,7 +278,7 @@ export default function App() {
           <div className="rail">
             <a href="https://github.com/OMOIKANE47">GitHub ↗</a>
             <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
-            <a href="#practice">Scroll to explore <span>↓</span></a>
+            <a href="#practice" aria-label="Scroll to explore">Scroll to explore <span>↓</span></a>
           </div>
         </div>
         </section>

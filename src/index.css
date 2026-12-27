@@ -85,6 +85,7 @@ header button { display:none }
 .available i { width:6px; height:6px; background:var(--color-glow); transform:rotate(45deg) }
 .heroPanel { min-height:100svh; position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(110deg,var(--color-ink) 18%,var(--color-L1)); padding:130px 7% 120px; display:flex; align-items:center; color:var(--color-fg) }
 .art { position:absolute; inset:calc(var(--bar) - 2px) -2% 0 22%; z-index:-1; transform:translate(var(--x,0), var(--y,0)); transition:transform 1s ease-out; mask-image:linear-gradient(90deg, transparent, black 28%),linear-gradient(transparent, black 4%); mask-composite:intersect }
+.art picture { display:block; height:100% }
 .art img { width:100%; height:100%; object-fit:cover; object-position:65% 12% }
 .art img.loaded { animation:focus 2.6s cubic-bezier(.15,.65,.25,1) }
 @keyframes focus { from { transform:scale(1.13); opacity:.12 } }
@@ -113,43 +114,12 @@ main h3 { line-height:1.12; overflow-wrap:anywhere }
 :focus-visible { outline:2px solid var(--color-fg); outline-offset:4px }
 @media(max-width:900px) {
   html { --bar:66px }
-  header button { display:block; cursor:pointer }
+  header button { display:flex; align-items:center; gap:9px; min-height:44px; cursor:pointer }
   header nav { display:none }
   header nav.expanded { display:flex; position:absolute; inset:100% 0 auto; max-height:calc(100dvh - var(--bar)); overflow:auto; background:var(--color-ink); flex-direction:column; padding:24px; gap:24px }
   .available { display:none }
   .brand { font-size:clamp(14px,4vw,17px); gap:8px }
 
-}
-@media(min-width:701px) and (max-width:1000px) {
-  .art { left:29%; right:-4%; }
-  .role { gap:9px; font-size:10px; letter-spacing:.15em }
-  .role::after { width:32px }
-  .intro p { max-width:40vw }
-  .actions a { padding-inline:16px; gap:12px }
-}
-@media(max-width:700px) and (max-aspect-ratio:5/4), (max-width:1100px) and (max-aspect-ratio:9/10) {
-  .heroPanel { align-items:end; padding: calc(var(--bar) + max(43svh, 70vw)) 6% 96px }
-  .art { inset:calc(var(--bar) - 3px) -4% auto; height:max(49svh,79vw); mask-image:linear-gradient(transparent,black 4%,black 69%,transparent 100%) }
-  .art img { object-position:88% top }
-  .intro { width:100% }
-  h1 { font-size:min(12vw,87px); margin:18px 0 }
-  .role { gap:9px; letter-spacing:.15em; font-size:clamp(8px,2.38vw,12px); color:var(--color-light); text-shadow:0 1px 5px var(--color-ink) }
-  .role::after { width:min(8vw,48px) }
-  .role svg { width:19px }
-  .intro p { max-width:30em; font-size:15px }
-  .actions { margin-top:24px; gap:10px }
-  .actions a { flex:1; max-width:200px; padding:0 4px; justify-content:center; gap:9px; font-size:12px; height:48px }
-  .rail { height:68px; font-size:10px; gap:18px }
-  .rail a:last-child { font-size:0 }
-  .rail span { font-size:24px }
-}
-@media(max-width:420px) and (max-height:740px) {
-  html { --bar:56px }
-  .intro p { font-size:14px; line-height:1.55 }
-  .heroPanel { padding-bottom:78px }
-  .rail { height:54px }
-  .actions { margin-top:16px }
-  h1 { margin:13px 0 }
 }
 @media(min-aspect-ratio:5/4) and (max-height:590px) {
   html { --bar:50px }
@@ -165,9 +135,72 @@ main h3 { line-height:1.12; overflow-wrap:anywhere }
   .actions a { height:40px; font-size:12px; padding-inline:10px; gap:7px }
   .rail { height:50px }
 }
-@media(min-aspect-ratio:2/1) {
+@media(min-width:1001px) and (min-aspect-ratio:2/1) {
   .art { inset:calc(var(--bar) - 4px) 0 -7% 0; mask-image:linear-gradient(90deg,transparent 43%,black 62%,black 92%,transparent) }
   .art img { position:absolute; width:146svh; max-width:76vw; left:75%; translate:-64% 0; mask-image:linear-gradient(90deg,transparent,black 35%,black 89%,transparent) }
+}
+/* The mask's bronze sun becomes a small, centered emblem on narrow screens. */
+@media(max-width:1000px), (max-width:1100px) and (max-aspect-ratio:9/10) {
+  .heroPanel {
+    --seal:clamp(100px,min(50vw,25svh),264px);
+    --rail:clamp(54px,8svh,78px);
+    padding:calc(var(--bar) + 26px) 6% calc(var(--rail) + 30px);
+    flex-direction:column; justify-content:center; gap:clamp(24px,4.2svh,52px);
+    background:radial-gradient(ellipse 85% 55% at 50% 24%,var(--color-L2),transparent),var(--color-ink);
+  }
+  .heroPanel::after { display:none }
+  .art {
+    position:relative; inset:auto; width:100%; height:var(--seal); display:grid; place-items:center;
+    transform:none; mask-image:none;
+  }
+  .art::before,.art::after {
+    content:''; position:absolute; width:calc(50% - var(--seal)/2 - 12px); height:1px;
+    background:linear-gradient(90deg,transparent,var(--color-bronze)); left:0;
+  }
+  .art::after { left:auto; right:0; rotate:180deg }
+  .art picture {
+    position:relative; width:var(--seal); height:var(--seal); border:1px solid var(--color-line);
+    border-radius:50%;
+  }
+  .art picture::before,.art picture::after {
+    content:''; position:absolute; inset:5%; border-radius:50%; border:1px dashed var(--color-line);
+  }
+  .art picture::after { inset:-3px; border:none; background:radial-gradient(circle 3px at 50% 3px,var(--color-glow) 80%,transparent),radial-gradient(circle 3px at 50% calc(100% - 3px),var(--color-glow) 80%,transparent) }
+  .art img { position:absolute; inset:12%; width:76%; height:76%; object-fit:contain; filter:drop-shadow(0 0 16px #db94322b) }
+  .intro { width:100%; text-align:center }
+  .role { justify-content:center; letter-spacing:.2em; font-size:clamp(9px,2.52vw,13px) }
+  .role::after,.role svg { display:none }
+  h1 { font-size:min(13.45vw,86px); margin:clamp(14px,2.5svh,28px) 0; line-height:1.04 }
+  .intro p { max-width:32em; margin:auto; font-size:clamp(15px,3vw,18px); text-wrap:balance }
+  .actions { margin-top:clamp(20px,3.8svh,38px); gap:12px; justify-content:center }
+  .actions a { flex:1; max-width:204px; padding:0 4px; justify-content:center; gap:10px; font-size:13px; height:50px }
+  .rail { height:var(--rail); gap:20px }
+  .rail a:last-child { font-size:0 }
+  .rail span { font-size:24px }
+}
+@media(max-width:1000px) and (max-height:740px) {
+  html { --bar:56px }
+  .heroPanel { --seal:clamp(84px,21svh,150px); padding-block:calc(var(--bar) + 18px) calc(var(--rail) + 20px); gap:20px }
+  .intro p { font-size:14px; line-height:1.55 }
+  h1 { font-size:min(13.45vw,7.5svh); margin:13px 0 }
+  .actions { margin-top:18px }
+  .actions a { font-size:12px; height:46px }
+}
+@media(max-width:1000px) and (min-aspect-ratio:5/4) and (max-height:590px) {
+  .heroPanel {
+    --seal:min(28vw,50svh); --rail:46px;
+    flex-direction:row-reverse; justify-content:space-between; padding-inline:6%;
+    background:radial-gradient(ellipse 52% 85% at 78% 45%,var(--color-L2),transparent),var(--color-ink);
+  }
+  .art { width:36% }
+  .art::before,.art::after { display:none }
+  .intro { width:60%; text-align:left }
+  .role,.actions { justify-content:flex-start }
+  .role { font-size:clamp(8px,1.3vw,11px); letter-spacing:.14em }
+  h1 { font-size:min(8vw,11svh); margin:9px 0 }
+  .intro p { margin:0; max-width:100%; font-size:13px; line-height:1.45; text-wrap:pretty }
+  .actions { margin-top:14px; gap:8px }
+  .actions a { height:42px; gap:6px; max-width:160px }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
