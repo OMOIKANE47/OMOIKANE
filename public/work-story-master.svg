@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 358" role="img" aria-labelledby="story-title" font-family="'DM Sans Variable',Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 358" role="img" aria-labelledby="story-title" font-family="'Manrope Variable',Arial,sans-serif">
     <title id="story-title">Story Master architecture</title>
     <desc>Laravel web app — Campaign builder (Dungeon Master prompts), Marketplace (Accounts, reviews and tickets). FastAPI — REST endpoints (One per AI module), Campaign chatbot (Prompt modules for consistency). AI modules — Narrative generation (LoRA · GPT-2, T5, Flan-T5), Encounter balancing (PPO, DQN and fuzzy logic), Image generation (Character art and maps)</desc>
     <rect width="100%" height="100%" fill="#0d0608"/>
     <g transform="translate(24 52.5)">
-      <rect width="312" height="215" rx="15" fill="#1b080e" stroke="#dbb57c40"/>
+      <path d="M0 10L10 0H302L312 10V205L302 215H10L0 205Z" fill="#1b080e" stroke="#a67949"/>
       <path d="M0 -8Q-4 -13 -14 -11V10Q-4 8 0 13Q4 8 14 10V-11Q4 -13 0 -8V13" transform="translate(33 35)" fill="none" stroke="#dbb57c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-      <text x="62" y="42" font-size="21" font-family="'Space Grotesk Variable',Arial,sans-serif" fill="#f3d9aa">Laravel web app</text>
+      <text x="62" y="42" font-size="21" font-family="Marcellus,Georgia,serif" fill="#f3d9aa">Laravel web app</text>
 
       <g transform="translate(14 72)">
         <rect width="284" height="56" fill="#2b0b14" stroke="#dbb57c40"/>
 
-        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Campaign builder</text>
+        <text x="30" y="23" font-size="16" fill="#fcf1df">Campaign builder</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Dungeon Master prompts</text>
       </g>
       <g transform="translate(14 136)">
         <rect width="284" height="56" fill="#2b0b14" stroke="#dbb57c40"/>
 
-        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Marketplace</text>
+        <text x="30" y="23" font-size="16" fill="#fcf1df">Marketplace</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Accounts, reviews and tickets</text>
       </g>
       <g transform="translate(0 107.5)" fill="none" stroke="#dbb57c" stroke-width="1.5">
@@ -25,20 +25,20 @@
         <path d="M321 -5l-8 5 8 5"/>
       </g>
     </g><g transform="translate(384 52.5)">
-      <rect width="312" height="215" rx="15" fill="#1b080e" stroke="#dbb57c40"/>
+      <path d="M0 10L10 0H302L312 10V205L302 215H10L0 205Z" fill="#1b080e" stroke="#a67949"/>
       <path d="M-14 -12H14V-2H-14ZM-14 2H14V12H-14ZM-9 -7H-5M-9 7H-5" transform="translate(33 35)" fill="none" stroke="#dbb57c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-      <text x="62" y="42" font-size="21" font-family="'Space Grotesk Variable',Arial,sans-serif" fill="#f3d9aa">FastAPI</text>
+      <text x="62" y="42" font-size="21" font-family="Marcellus,Georgia,serif" fill="#f3d9aa">FastAPI</text>
 
       <g transform="translate(14 72)">
         <rect width="284" height="56" fill="#650e27" stroke="#dbb57c"/>
         <path d="M12 28l4 -6 4 6 -4 6Z" fill="#f3d9aa"/>
-        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">REST endpoints</text>
+        <text x="30" y="23" font-size="16" fill="#fcf1df">REST endpoints</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">One per AI module</text>
       </g>
       <g transform="translate(14 136)">
         <rect width="284" height="56" fill="#650e27" stroke="#dbb57c"/>
         <path d="M12 28l4 -6 4 6 -4 6Z" fill="#f3d9aa"/>
-        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Campaign chatbot</text>
+        <text x="30" y="23" font-size="16" fill="#fcf1df">Campaign chatbot</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Prompt modules for consistency</text>
       </g>
       <g transform="translate(0 107.5)" fill="none" stroke="#dbb57c" stroke-width="1.5">
@@ -47,26 +47,26 @@
 
       </g>
     </g><g transform="translate(744 20.5)">
-      <rect width="312" height="279" rx="15" fill="#1b080e" stroke="#dbb57c40"/>
+      <path d="M0 10L10 0H302L312 10V269L302 279H10L0 269Z" fill="#1b080e" stroke="#a67949"/>
       <path d="M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4ZM-10 -10L10 10M10 -10L-10 10" transform="translate(33 35)" fill="none" stroke="#dbb57c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-      <text x="62" y="42" font-size="21" font-family="'Space Grotesk Variable',Arial,sans-serif" fill="#f3d9aa">AI modules</text>
+      <text x="62" y="42" font-size="21" font-family="Marcellus,Georgia,serif" fill="#f3d9aa">AI modules</text>
 
       <g transform="translate(14 72)">
         <rect width="284" height="56" fill="#650e27" stroke="#dbb57c"/>
         <path d="M12 28l4 -6 4 6 -4 6Z" fill="#f3d9aa"/>
-        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Narrative generation</text>
+        <text x="30" y="23" font-size="16" fill="#fcf1df">Narrative generation</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">LoRA · GPT-2, T5, Flan-T5</text>
       </g>
       <g transform="translate(14 136)">
         <rect width="284" height="56" fill="#650e27" stroke="#dbb57c"/>
         <path d="M12 28l4 -6 4 6 -4 6Z" fill="#f3d9aa"/>
-        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Encounter balancing</text>
+        <text x="30" y="23" font-size="16" fill="#fcf1df">Encounter balancing</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">PPO, DQN and fuzzy logic</text>
       </g>
       <g transform="translate(14 200)">
         <rect width="284" height="56" fill="#2b0b14" stroke="#dbb57c40"/>
 
-        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Image generation</text>
+        <text x="30" y="23" font-size="16" fill="#fcf1df">Image generation</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Character art and maps</text>
       </g>
     </g>

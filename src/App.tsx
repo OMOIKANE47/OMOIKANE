@@ -1,19 +1,30 @@
-import { Knot, Silk, Star } from './Silk'
-import { useNavigation } from './motion'
+import { ProjectArt } from './ProjectArt'
 import { useEffect, useRef, useState } from 'react'
 import { buildProjectSvg, plans, type ProjectKind } from './workGraphic'
 
 const mono = 'font-mono uppercase tracking-[0.1em]'
-const covers = {
-  story: `${import.meta.env.BASE_URL}story.webp`,
-  virtuoso: `${import.meta.env.BASE_URL}virtuoso.webp`,
-  mri: `${import.meta.env.BASE_URL}mri.webp`,
+const D = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
+
+// Keep the anchor itself stationary. Only its inner surface moves.
+function Chapter({ id, children }: { id: string; children: React.ReactNode }) {
+  return <section id={id} className="chapter">
+    <div className="sheet">
+      <Seam />
+      <div className="chapterBody">{children}</div>
+    </div>
+  </section>
 }
 
-function Chapter({ id, children }: { id: string; children: React.ReactNode }) {
-  return <section id={id} tabIndex={-1} className="chapter">
-    <div className="chapterBody">{children}</div>
-  </section>
+function Star() {
+  return (
+    <svg viewBox="-16 -16 32 32" width="23" height="23" fill="currentColor" aria-hidden="true">
+      <path d="M0-16 2-4 9-9 4-2 16 0 4 2 9 9 2 4 0 16-2 4-9 9-4 2-16 0-4-2-9-9-2-4Z" />
+    </svg>
+  )
+}
+
+function Seam() {
+  return <div className="seam" aria-hidden="true"><Star /></div>
 }
 
 function spot(e: React.MouseEvent<HTMLElement>) {
@@ -21,14 +32,17 @@ function spot(e: React.MouseEvent<HTMLElement>) {
   el.style.setProperty('--sx', `${e.clientX - r.left}px`); el.style.setProperty('--sy', `${e.clientY - r.top}px`)
 }
 function Pill({ children }: { children: React.ReactNode }) {
-  return <span className="material">{children}</span>
+  return <span className={`${mono} inline-block material text-[11px] text-fg/80 transition-colors hover:border-glow hover:text-fg`}>{children}</span>
 }
 
 function Head({ k, title, note }: { k: string; title: string; note?: string }) {
   return (
-    <div className="chapterTitle">
-      <div><div className="edition"><Star/>{k}</div><h2>{title}</h2></div>
-      {note && <><p>{note}</p><Knot/></>}
+    <div className="chapterTitle mb-12 md:mb-16">
+      <div className={`${mono} mb-5 flex items-center gap-3 text-[11px] text-glow`}><span>{k}</span><span className="h-px w-12 bg-line" /></div>
+      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <h2 className="text-fg">{title}</h2>
+        {note && <p className="max-w-sm text-[13px]">{note}</p>}
+      </div>
     </div>
   )
 }
@@ -69,14 +83,12 @@ function Project(p: ProjectProps) {
   return (
     <article className="project">
       <div className="projectFace">
-        <div className="cover" aria-hidden="true">
-          <img alt="" src={covers[p.art]} width="1536" height="1024" loading="lazy" decoding="async" />
-        </div>
+        <ProjectArt kind={p.art} />
         <div className="projectInfo">
           <div className="edition">Study {["I","II","III"][Number(p.n)-1]} &nbsp; · &nbsp; {p.status}</div>
           <h3>{p.title}</h3>
           <p>{p.outcome}</p>
-          <div className="materials">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
+          <div className="flex flex-wrap gap-2">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
           <button aria-label={(expanded ? 'Close ' : 'Explore ') + details + ' for ' + p.title} aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
             {expanded ? 'Close' : 'Explore'} {details} <span aria-hidden="true">+</span>
           </button>
@@ -155,26 +167,43 @@ function Copy({ text, label }: { text: string; label: string }) {
   return <button aria-label={message + (text.includes('@') ? ' email' : ' phone number')} aria-live="polite" onClick={copy}>{message}</button>
 }
 
+// Settle a moving case study before measuring a destination further down.
+function settleCaseStudies(event: React.MouseEvent<HTMLElement>) {
+  if (!(event.target instanceof Element) || !event.target.closest('a[href^="#"]')) return
+  for (const panel of document.querySelectorAll('.faq-body')) {
+    for (const transition of panel.getAnimations()) transition.finish()
+  }
+}
+
 export default function App() {
-  const { curtain, navigate } = useNavigation()
   const progress = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
+  const art = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('section[id], footer[id]'))
+    const last = sections.map(() => -1)
     const update = () => {
       const height = innerHeight
       const max = document.documentElement.scrollHeight - height
       const scroll = window.scrollY
+      // Read all geometry before writing styles. Each boundary controls both neighbours.
+      const offsets = sections.map(section => section.getBoundingClientRect().top)
       let current = 'top'
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= height * .42) current = section.id
-      }
       if (progress.current) {
         progress.current.style.transform = `scaleX(${scroll / Math.max(1, max)})`
         progress.current.toggleAttribute('data-scrolled', scroll > 24)
       }
+      offsets.forEach((top, index) => {
+        if (top <= height * .42) current = sections[index].id
+        if (!index) return
+        const fraction = Math.min(1, Math.max(0, 1 - top / height))
+        if (last[index] === fraction) return
+        last[index] = fraction
+        sections[index].style.setProperty('--enter', String(fraction))
+        sections[index - 1].style.setProperty('--leave', String(fraction))
+      })
       setActive(scroll >= max - 2 ? 'contact' : current)
     }
     const escape = (e: KeyboardEvent) => {
@@ -203,11 +232,9 @@ export default function App() {
 
   const links = ['Practice', 'Work', 'Experience', 'Stack', 'Contact']
   return (
-    <div className="min-h-screen bg-ink" onClick={navigate}>
-      <div className="curtain" ref={curtain} aria-hidden="true"><Star/></div>
+    <div className="min-h-screen bg-ink" onClickCapture={settleCaseStudies}>
       <header onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} className={open ? 'solid' : undefined}>
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
-          <Star/>
           OMOIKANE
         </a>
         <button ref={menu} aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -219,22 +246,28 @@ export default function App() {
         <nav id="navigation" aria-label="Main" className={open ? 'expanded' : ''}>
           {links.map(l => <a key={l} href={`#${l.toLowerCase()}`} aria-current={active === l.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>{l}</a>)}
         </nav>
+        <span className="available"><i />Available for work</span>
         <div className="progress" ref={progress} />
       </header>
 
       <main onClick={() => setOpen(false)}>
-        <section id="top" tabIndex={-1}>
-        <div className="heroPanel">
-          <Silk/>
+        <section id="top">
+        <div className="heroPanel" onPointerMove={e => {
+          if (e.pointerType === 'mouse' && art.current) {
+            art.current.style.setProperty('--x', `${(e.clientX / innerWidth - .5) * -24}px`)
+            art.current.style.setProperty('--y', `${(e.clientY / innerHeight - .5) * -16}px`)
+          }
+        }}>
+          <div className="art" ref={art} aria-hidden="true">
+            <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" onLoad={e => e.currentTarget.classList.add('loaded')} />
+          </div>
           <div className="intro">
-            <div className="role"><Star/>Artificial Intelligence Engineer<Star/></div>
-            <h1 aria-label="Zain Al-Abideen Ali">
-              <span><span>Zain</span></span>{' '}
-              <span><span>Al-Abideen</span></span>{' '}
-              <span><span>Ali</span></span>
-            </h1>
-            <p>I design and build AI systems, from fine-tuning language models to deploying them in the cloud.</p>
-            <div className="actions">
+            <div className="role fade"><Star />Artificial Intelligence Engineer</div>
+            <h1 aria-label="Zain Al-Abideen Ali">{['Zain', 'Al-Abideen Ali'].map((line,i) =>
+              <span className="mask" key={line}><span style={D(90+i*130)}>{line}</span></span>
+            )}</h1>
+            <p className="fade" style={D(380)}>I design and build AI systems, from fine-tuning language models to deploying them in the cloud.</p>
+            <div className="actions fade" style={D(500)}>
               <a className="btn" href="#work">Selected work <span>↓</span></a>
               <a className="btn" href="#contact">Contact me <span>↗</span></a>
             </div>
@@ -243,7 +276,6 @@ export default function App() {
             <a href="https://github.com/OMOIKANE47">GitHub ↗</a>
             <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
             <a href="#practice" aria-label="Scroll to explore">Scroll to explore <span>↓</span></a>
-            <span className="available"><i />Available for work</span>
           </div>
         </div>
         </section>
@@ -253,10 +285,12 @@ export default function App() {
         <Head k="I   /   Practice" title="My practice" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
         <div className="disciplines">
           {feats.map(([k, t, d]) => (
-            <div key={k} onMouseMove={spot} className="cell spot">
-              <div className="disciplineLabel">{k}</div>
-              <h3>{t}</h3>
-              <p>{d}</p>
+            <div key={k} className="bg-ink">
+              <div onMouseMove={spot} className="cell h-full p-7 md:p-9">
+                <div className={`${mono} text-[11px] text-glow`}>{k}</div>
+                <h3 className="mt-14 text-3xl text-fg md:mt-20">{t}</h3>
+                <p className="mt-4 text-[13px]">{d}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -290,8 +324,8 @@ export default function App() {
         <div className="timeline">
           {jobs.map(([org, role, date, loc, impact]) => (
             <div key={org} className="position">
-              <div><span>{date}</span><span>{loc}</span></div>
-              <h3><Star/>{org}<small>{role}</small></h3>
+              <div>{date}<br/>{loc}</div>
+              <h3>{org}<small>{role}</small></h3>
               <p>{impact}</p>
             </div>
           ))}
@@ -304,18 +338,19 @@ export default function App() {
         {matrix.map(([cat, items]) => (
           <div key={cat} className="skillLine">
             <h3>{cat}</h3>
-            <div className="materials">{items.map(s => <Pill key={s}>{s}</Pill>)}</div>
+            <div className="flex flex-wrap gap-2">{items.map(s => <Pill key={s}>{s}</Pill>)}</div>
           </div>
         ))}
       </Chapter>
 
       </main>
 
-      <footer id="contact" tabIndex={-1} onClick={() => setOpen(false)}>
+      <footer id="contact" onMouseMove={spot} onClick={() => setOpen(false)}>
+        <Seam />
         <div className="invitation">
-          <Silk/>
+          <img className="portrait" src={`${import.meta.env.BASE_URL}athenas-owl.webp`} loading="lazy" alt="" />
           <div className="contactIntro">
-            <div className="edition"><Star/>V   /   Contact<Star/></div>
+            <div className={mono}>V   /   Contact</div>
             <h2>Get in touch</h2>
             <p>Available for AI engineering, language model projects and research collaborations.</p>
             <a className="btn" href="mailto:zeinali201924@gmail.com">Send an email <span>↗</span></a>
@@ -323,7 +358,7 @@ export default function App() {
         </div>
         <div className="directory">
           <div className="signature" aria-hidden="true">
-            <Star/>Zain Al-Abideen Ali
+            {'Zain Al-Abideen Ali'.split('').map((letter,i) => <span key={i} style={{ animationRangeStart: `entry ${i*2}%` }}>{letter}</span>)}
           </div>
           <div className="columns">
             <div><h3>AI Engineer</h3><p>Available for work</p><p>Remote &amp; on-site</p></div>
