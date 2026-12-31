@@ -1,17 +1,15 @@
 import { ProjectArt } from './ProjectArt'
+import { Astrolabe, Figure, Rosette } from './Geometry'
 import { useEffect, useRef, useState } from 'react'
 import { buildProjectSvg, plans, type ProjectKind } from './workGraphic'
 
 const mono = 'font-mono uppercase tracking-[0.1em]'
 const D = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
 
-// Keep the anchor itself stationary. Only its inner surface moves.
 function Chapter({ id, children }: { id: string; children: React.ReactNode }) {
   return <section id={id} className="chapter">
-    <div className="sheet">
-      <Seam />
-      <div className="chapterBody">{children}</div>
-    </div>
+    <Seam />
+    <div className="chapterBody">{children}</div>
   </section>
 }
 
@@ -24,7 +22,7 @@ function Star() {
 }
 
 function Seam() {
-  return <div className="seam" aria-hidden="true"><Star /></div>
+  return <div className="seam" aria-hidden="true"><Rosette /></div>
 }
 
 function spot(e: React.MouseEvent<HTMLElement>) {
@@ -32,17 +30,14 @@ function spot(e: React.MouseEvent<HTMLElement>) {
   el.style.setProperty('--sx', `${e.clientX - r.left}px`); el.style.setProperty('--sy', `${e.clientY - r.top}px`)
 }
 function Pill({ children }: { children: React.ReactNode }) {
-  return <span className={`${mono} inline-block material text-[11px] text-fg/80 transition-colors hover:border-glow hover:text-fg`}>{children}</span>
+  return <span className="material">{children}</span>
 }
 
 function Head({ k, title, note }: { k: string; title: string; note?: string }) {
   return (
-    <div className="chapterTitle mb-12 md:mb-16">
-      <div className={`${mono} mb-5 flex items-center gap-3 text-[11px] text-glow`}><span>{k}</span><span className="h-px w-12 bg-line" /></div>
-      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <h2 className="text-fg">{title}</h2>
-        {note && <p className="max-w-sm text-[13px]">{note}</p>}
-      </div>
+    <div className="chapterTitle">
+      <div><div className="edition">{k}</div><h2>{title}</h2></div>
+      {note && <p>{note}</p>}
     </div>
   )
 }
@@ -88,7 +83,7 @@ function Project(p: ProjectProps) {
           <div className="edition">Study {["I","II","III"][Number(p.n)-1]} &nbsp; · &nbsp; {p.status}</div>
           <h3>{p.title}</h3>
           <p>{p.outcome}</p>
-          <div className="flex flex-wrap gap-2">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
+          <div className="materials">{p.stack.map(s => <Pill key={s}>{s}</Pill>)}</div>
           <button aria-label={(expanded ? 'Close ' : 'Explore ') + details + ' for ' + p.title} aria-expanded={expanded} aria-controls={p.art} onClick={() => setExpanded(!expanded)}>
             {expanded ? 'Close' : 'Explore'} {details} <span aria-hidden="true">+</span>
           </button>
@@ -180,30 +175,20 @@ export default function App() {
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
-  const art = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('section[id], footer[id]'))
-    const last = sections.map(() => -1)
     const update = () => {
       const height = innerHeight
       const max = document.documentElement.scrollHeight - height
       const scroll = window.scrollY
-      // Read all geometry before writing styles. Each boundary controls both neighbours.
-      const offsets = sections.map(section => section.getBoundingClientRect().top)
       let current = 'top'
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= height * .42) current = section.id
+      }
       if (progress.current) {
         progress.current.style.transform = `scaleX(${scroll / Math.max(1, max)})`
         progress.current.toggleAttribute('data-scrolled', scroll > 24)
       }
-      offsets.forEach((top, index) => {
-        if (top <= height * .42) current = sections[index].id
-        if (!index) return
-        const fraction = Math.min(1, Math.max(0, 1 - top / height))
-        if (last[index] === fraction) return
-        last[index] = fraction
-        sections[index].style.setProperty('--enter', String(fraction))
-        sections[index - 1].style.setProperty('--leave', String(fraction))
-      })
       setActive(scroll >= max - 2 ? 'contact' : current)
     }
     const escape = (e: KeyboardEvent) => {
@@ -235,6 +220,7 @@ export default function App() {
     <div className="min-h-screen bg-ink" onClickCapture={settleCaseStudies}>
       <header onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} className={open ? 'solid' : undefined}>
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
+          <img src={`${import.meta.env.BASE_URL}solar.svg`} alt="" width="34" height="34" />
           OMOIKANE
         </a>
         <button ref={menu} aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -252,20 +238,17 @@ export default function App() {
 
       <main onClick={() => setOpen(false)}>
         <section id="top">
-        <div className="heroPanel" onPointerMove={e => {
-          if (e.pointerType === 'mouse' && art.current) {
-            art.current.style.setProperty('--x', `${(e.clientX / innerWidth - .5) * -24}px`)
-            art.current.style.setProperty('--y', `${(e.clientY / innerHeight - .5) * -16}px`)
-          }
-        }}>
-          <div className="art" ref={art} aria-hidden="true">
-            <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" onLoad={e => e.currentTarget.classList.add('loaded')} />
+        <div className="heroPanel">
+          <div className="art" aria-hidden="true">
+            <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" />
+            <Astrolabe />
           </div>
           <div className="intro">
             <div className="role fade"><Star />Artificial Intelligence Engineer</div>
             <h1 aria-label="Zain Al-Abideen Ali">{['Zain', 'Al-Abideen Ali'].map((line,i) =>
               <span className="mask" key={line}><span style={D(90+i*130)}>{line}</span></span>
             )}</h1>
+            <div className="rule fade" aria-hidden="true" style={D(300)}><Star /></div>
             <p className="fade" style={D(380)}>I design and build AI systems, from fine-tuning language models to deploying them in the cloud.</p>
             <div className="actions fade" style={D(500)}>
               <a className="btn" href="#work">Selected work <span>↓</span></a>
@@ -275,6 +258,7 @@ export default function App() {
           <div className="rail">
             <a href="https://github.com/OMOIKANE47">GitHub ↗</a>
             <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
+            <div className="railMark" aria-hidden="true"><Star /></div>
             <a href="#practice" aria-label="Scroll to explore">Scroll to explore <span>↓</span></a>
           </div>
         </div>
@@ -284,13 +268,11 @@ export default function App() {
       <Chapter id="practice">
         <Head k="I   /   Practice" title="My practice" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
         <div className="disciplines">
-          {feats.map(([k, t, d]) => (
-            <div key={k} className="bg-ink">
-              <div onMouseMove={spot} className="cell h-full p-7 md:p-9">
-                <div className={`${mono} text-[11px] text-glow`}>{k}</div>
-                <h3 className="mt-14 text-3xl text-fg md:mt-20">{t}</h3>
-                <p className="mt-4 text-[13px]">{d}</p>
-              </div>
+          {feats.map(([k, t, d], i) => (
+            <div key={k} onMouseMove={spot} className="cell spot">
+              <div className="disciplineLabel"><Figure index={i}/>{k}</div>
+              <h3>{t}</h3>
+              <p>{d}</p>
             </div>
           ))}
         </div>
@@ -324,7 +306,7 @@ export default function App() {
         <div className="timeline">
           {jobs.map(([org, role, date, loc, impact]) => (
             <div key={org} className="position">
-              <div>{date}<br/>{loc}</div>
+              <div><span>{date}</span><span>{loc}</span></div>
               <h3>{org}<small>{role}</small></h3>
               <p>{impact}</p>
             </div>
@@ -338,7 +320,7 @@ export default function App() {
         {matrix.map(([cat, items]) => (
           <div key={cat} className="skillLine">
             <h3>{cat}</h3>
-            <div className="flex flex-wrap gap-2">{items.map(s => <Pill key={s}>{s}</Pill>)}</div>
+            <div className="materials">{items.map(s => <Pill key={s}>{s}</Pill>)}</div>
           </div>
         ))}
       </Chapter>
@@ -350,7 +332,7 @@ export default function App() {
         <div className="invitation">
           <img className="portrait" src={`${import.meta.env.BASE_URL}athenas-owl.webp`} loading="lazy" alt="" />
           <div className="contactIntro">
-            <div className={mono}>V   /   Contact</div>
+            <div className="edition">V   /   Contact</div>
             <h2>Get in touch</h2>
             <p>Available for AI engineering, language model projects and research collaborations.</p>
             <a className="btn" href="mailto:zeinali201924@gmail.com">Send an email <span>↗</span></a>

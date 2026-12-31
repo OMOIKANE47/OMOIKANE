@@ -90,9 +90,10 @@ export const ProjectArt = memo(function ProjectArt({ kind }: { kind: Art }) {
             <stop key={i} offset={i*.25} stopColor={stopColor} />)}
         </linearGradient>
       </defs>}
-      {[-1,1].flatMap(x => [-1,1].map(y => <g key={x+','+y} transform={`scale(${x} ${y})`} stroke="var(--color-glow)" strokeOpacity=".7">
-        <path d="M181 178H250V111 M213 178V162H235V140H250" strokeWidth=".8"/>
-        <path d="M231 147Q203 150 184 174Q196 148 231 147M220 125Q227 139 231 147Q218 141 220 125" fill="var(--color-bronze)"/>
+      {[-1,1].flatMap(x => [-1,1].map(y => <g key={x+','+y} transform={`scale(${x} ${y})`} stroke="var(--color-glow)" strokeOpacity=".8">
+        <path d="M179 164H256M236 184V107M236 129a35 35 0 0 0-35 35" strokeWidth=".8"/>
+        <path d="M236 147 239 161 253 164 239 167 236 181 233 167 219 164 233 161Z" fill="var(--color-glow)" stroke="none"/>
+        <circle cx="236" cy="164" r="9" strokeWidth=".9"/>
       </g>))}
       {kind === 'story' ? <Die/> : kind === 'virtuoso' ? <Sound/> : <Scan/>}
     </svg>
