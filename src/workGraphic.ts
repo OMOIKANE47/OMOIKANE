@@ -84,7 +84,7 @@ export function buildProjectSvg(which: ProjectKind, layout: 'wide' | 'narrow') {
       <g transform="translate(14 ${72 + j*64})">
         <rect width="284" height="56" fill="${mine ? 'var(--color-burgundy)' : 'var(--color-L2)'}" stroke="${mine ? 'var(--color-glow)' : 'var(--color-line)'}"/>
         ${mine ? '<path d="M12 28l4 -6 4 6 -4 6Z" fill="var(--color-light)"/>' : ''}
-        <text x="30" y="23" font-size="16" fill="var(--color-fg)">${escapeText(name)}</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="var(--color-fg)">${escapeText(name)}</text>
         <text x="30" y="43" font-size="13" fill="var(--color-mute)">${escapeText(detail)}</text>
       </g>`).join('')
     const link = wide ? 'M312 0h48' : `M156 ${h}v48`
@@ -95,13 +95,13 @@ export function buildProjectSvg(which: ProjectKind, layout: 'wide' | 'narrow') {
         ${(i === 0 || which === 'virtuoso') ? `<path d="${wide ? 'M321 -5l-8 5 8 5' : `M151 ${h+9}l5 -8 5 8`}"/>` : ''}
       </g>`
     return `<g transform="translate(${x} ${y})">
-      <path d="M0 10L10 0H302L312 10V${h-10}L302 ${h}H10L0 ${h-10}Z" fill="var(--color-L1)" stroke="var(--color-bronze)"/>
+      <rect width="312" height="${h}" rx="15" fill="var(--color-L1)" stroke="var(--color-line)"/>
       <path d="${glyph}" transform="translate(33 35)" fill="none" stroke="var(--color-glow)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-      <text x="62" y="42" font-size="21" font-family="Marcellus,Georgia,serif" fill="var(--color-light)">${escapeText(title)}</text>
+      <text x="62" y="42" font-size="21" font-family="'Space Grotesk Variable',Arial,sans-serif" fill="var(--color-light)">${escapeText(title)}</text>
       ${blocks}${connector}
     </g>`
   }).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height+38}" role="img" aria-labelledby="${which}-title" font-family="'Manrope Variable',Arial,sans-serif">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height+38}" role="img" aria-labelledby="${which}-title" font-family="'DM Sans Variable',Arial,sans-serif">
     <title id="${which}-title">${plan.title} architecture</title>
     <desc>${panels.map(s=>s.title + ' — ' + s.rows.map(row=>row[0] + ' (' + row[1] + ')').join(', ')).join('. ')}</desc>
     <rect width="100%" height="100%" fill="var(--color-ink)"/>

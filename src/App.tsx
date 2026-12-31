@@ -1,28 +1,19 @@
-import { ProjectArt } from './ProjectArt'
-import { Astrolabe, Figure, Rosette } from './Geometry'
+import { Knot, Silk, Star } from './Silk'
+import { useNavigation } from './motion'
 import { useEffect, useRef, useState } from 'react'
 import { buildProjectSvg, plans, type ProjectKind } from './workGraphic'
 
 const mono = 'font-mono uppercase tracking-[0.1em]'
-const D = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
+const covers = {
+  story: `${import.meta.env.BASE_URL}story.webp`,
+  virtuoso: `${import.meta.env.BASE_URL}virtuoso.webp`,
+  mri: `${import.meta.env.BASE_URL}mri.webp`,
+}
 
 function Chapter({ id, children }: { id: string; children: React.ReactNode }) {
-  return <section id={id} className="chapter">
-    <Seam />
+  return <section id={id} tabIndex={-1} className="chapter">
     <div className="chapterBody">{children}</div>
   </section>
-}
-
-function Star() {
-  return (
-    <svg viewBox="-16 -16 32 32" width="23" height="23" fill="currentColor" aria-hidden="true">
-      <path d="M0-16 2-4 9-9 4-2 16 0 4 2 9 9 2 4 0 16-2 4-9 9-4 2-16 0-4-2-9-9-2-4Z" />
-    </svg>
-  )
-}
-
-function Seam() {
-  return <div className="seam" aria-hidden="true"><Rosette /></div>
 }
 
 function spot(e: React.MouseEvent<HTMLElement>) {
@@ -36,8 +27,8 @@ function Pill({ children }: { children: React.ReactNode }) {
 function Head({ k, title, note }: { k: string; title: string; note?: string }) {
   return (
     <div className="chapterTitle">
-      <div><div className="edition">{k}</div><h2>{title}</h2></div>
-      {note && <p>{note}</p>}
+      <div><div className="edition"><Star/>{k}</div><h2>{title}</h2></div>
+      {note && <><p>{note}</p><Knot/></>}
     </div>
   )
 }
@@ -78,7 +69,9 @@ function Project(p: ProjectProps) {
   return (
     <article className="project">
       <div className="projectFace">
-        <ProjectArt kind={p.art} />
+        <div className="cover" aria-hidden="true">
+          <img alt="" src={covers[p.art]} width="1536" height="1024" loading="lazy" decoding="async" />
+        </div>
         <div className="projectInfo">
           <div className="edition">Study {["I","II","III"][Number(p.n)-1]} &nbsp; · &nbsp; {p.status}</div>
           <h3>{p.title}</h3>
@@ -162,15 +155,8 @@ function Copy({ text, label }: { text: string; label: string }) {
   return <button aria-label={message + (text.includes('@') ? ' email' : ' phone number')} aria-live="polite" onClick={copy}>{message}</button>
 }
 
-// Settle a moving case study before measuring a destination further down.
-function settleCaseStudies(event: React.MouseEvent<HTMLElement>) {
-  if (!(event.target instanceof Element) || !event.target.closest('a[href^="#"]')) return
-  for (const panel of document.querySelectorAll('.faq-body')) {
-    for (const transition of panel.getAnimations()) transition.finish()
-  }
-}
-
 export default function App() {
+  const { curtain, navigate } = useNavigation()
   const progress = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
@@ -217,10 +203,11 @@ export default function App() {
 
   const links = ['Practice', 'Work', 'Experience', 'Stack', 'Contact']
   return (
-    <div className="min-h-screen bg-ink" onClickCapture={settleCaseStudies}>
+    <div className="min-h-screen bg-ink" onClick={navigate}>
+      <div className="curtain" ref={curtain} aria-hidden="true"><Star/></div>
       <header onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} className={open ? 'solid' : undefined}>
         <a href="#top" className="brand" onClick={() => setOpen(false)}>
-          <img src={`${import.meta.env.BASE_URL}solar.svg`} alt="" width="34" height="34" />
+          <Star/>
           OMOIKANE
         </a>
         <button ref={menu} aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -232,25 +219,22 @@ export default function App() {
         <nav id="navigation" aria-label="Main" className={open ? 'expanded' : ''}>
           {links.map(l => <a key={l} href={`#${l.toLowerCase()}`} aria-current={active === l.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>{l}</a>)}
         </nav>
-        <span className="available"><i />Available for work</span>
         <div className="progress" ref={progress} />
       </header>
 
       <main onClick={() => setOpen(false)}>
-        <section id="top">
+        <section id="top" tabIndex={-1}>
         <div className="heroPanel">
-          <div className="art" aria-hidden="true">
-            <img src={`${import.meta.env.BASE_URL}sun.webp`} alt="" fetchPriority="high" />
-            <Astrolabe />
-          </div>
+          <Silk/>
           <div className="intro">
-            <div className="role fade"><Star />Artificial Intelligence Engineer</div>
-            <h1 aria-label="Zain Al-Abideen Ali">{['Zain', 'Al-Abideen Ali'].map((line,i) =>
-              <span className="mask" key={line}><span style={D(90+i*130)}>{line}</span></span>
-            )}</h1>
-            <div className="rule fade" aria-hidden="true" style={D(300)}><Star /></div>
-            <p className="fade" style={D(380)}>I design and build AI systems, from fine-tuning language models to deploying them in the cloud.</p>
-            <div className="actions fade" style={D(500)}>
+            <div className="role"><Star/>Artificial Intelligence Engineer<Star/></div>
+            <h1 aria-label="Zain Al-Abideen Ali">
+              <span><span>Zain</span></span>{' '}
+              <span><span>Al-Abideen</span></span>{' '}
+              <span><span>Ali</span></span>
+            </h1>
+            <p>I design and build AI systems, from fine-tuning language models to deploying them in the cloud.</p>
+            <div className="actions">
               <a className="btn" href="#work">Selected work <span>↓</span></a>
               <a className="btn" href="#contact">Contact me <span>↗</span></a>
             </div>
@@ -258,8 +242,8 @@ export default function App() {
           <div className="rail">
             <a href="https://github.com/OMOIKANE47">GitHub ↗</a>
             <a href="https://www.linkedin.com/in/zain-al-abideen-ali-ba225a228">LinkedIn ↗</a>
-            <div className="railMark" aria-hidden="true"><Star /></div>
             <a href="#practice" aria-label="Scroll to explore">Scroll to explore <span>↓</span></a>
+            <span className="available"><i />Available for work</span>
           </div>
         </div>
         </section>
@@ -268,9 +252,9 @@ export default function App() {
       <Chapter id="practice">
         <Head k="I   /   Practice" title="My practice" note="B.Sc. in Information Technology Engineering, AI specialization, Arab International University. Arabic (native) and English (proficient)." />
         <div className="disciplines">
-          {feats.map(([k, t, d], i) => (
+          {feats.map(([k, t, d]) => (
             <div key={k} onMouseMove={spot} className="cell spot">
-              <div className="disciplineLabel"><Figure index={i}/>{k}</div>
+              <div className="disciplineLabel">{k}</div>
               <h3>{t}</h3>
               <p>{d}</p>
             </div>
@@ -307,7 +291,7 @@ export default function App() {
           {jobs.map(([org, role, date, loc, impact]) => (
             <div key={org} className="position">
               <div><span>{date}</span><span>{loc}</span></div>
-              <h3>{org}<small>{role}</small></h3>
+              <h3><Star/>{org}<small>{role}</small></h3>
               <p>{impact}</p>
             </div>
           ))}
@@ -327,12 +311,11 @@ export default function App() {
 
       </main>
 
-      <footer id="contact" onMouseMove={spot} onClick={() => setOpen(false)}>
-        <Seam />
+      <footer id="contact" tabIndex={-1} onClick={() => setOpen(false)}>
         <div className="invitation">
-          <img className="portrait" src={`${import.meta.env.BASE_URL}athenas-owl.webp`} loading="lazy" alt="" />
+          <Silk/>
           <div className="contactIntro">
-            <div className="edition">V   /   Contact</div>
+            <div className="edition"><Star/>V   /   Contact<Star/></div>
             <h2>Get in touch</h2>
             <p>Available for AI engineering, language model projects and research collaborations.</p>
             <a className="btn" href="mailto:zeinali201924@gmail.com">Send an email <span>↗</span></a>
@@ -340,7 +323,7 @@ export default function App() {
         </div>
         <div className="directory">
           <div className="signature" aria-hidden="true">
-            {'Zain Al-Abideen Ali'.split('').map((letter,i) => <span key={i} style={{ animationRangeStart: `entry ${i*2}%` }}>{letter}</span>)}
+            <Star/>Zain Al-Abideen Ali
           </div>
           <div className="columns">
             <div><h3>AI Engineer</h3><p>Available for work</p><p>Remote &amp; on-site</p></div>

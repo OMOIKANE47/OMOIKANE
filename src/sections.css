@@ -1,337 +1,325 @@
-/* Each chapter starts on a fine rule, with an ornament on the centre line. */
-.chapter, #contact { position: relative; isolation: isolate; background: var(--color-ink) }
-#practice, #experience {
-  background: radial-gradient(ellipse at 86% 32%, var(--color-L2), transparent 67%), var(--color-L1);
-}
-.chapterBody { padding: clamp(80px, 7.8vw, 144px) var(--edge) }
-.seam {
-  position: absolute;
-  inset: 0 var(--edge) auto;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  color: var(--color-glow);
-  pointer-events: none;
-  top: 12px;
-}
-.seam svg { flex: none; width: clamp(32px, 3vw, 50px); height: auto }
-.seam::before, .seam::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-bronze));
-}
-.seam::after { scale: -1 1 }
-.chapterTitle {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  margin-bottom: clamp(36px, 4vw, 80px);
-}
-.edition { display: flex; align-items: center; gap: 16px; margin-bottom: 20px }
-.edition::after { content: ''; width: 52px; height: 1px; background: var(--color-bronze) }
-h2 { font-size: clamp(52px, 5.85vw, 102px) }
-.chapterTitle p { max-width: 43ch; font-size: clamp(14px, 1.05vw, 17px); padding-bottom: .35em }
+/* Chapters remain in normal page flow so that touch, wheel and keyboard
+   scrolling all work independently of the navigational transitions. */
+.chapterBody { padding: clamp(72px, 8vw, 150px) var(--inset) }
+h2 { font-size: clamp(60px, 7.2vw, 132px); font-weight: 500; line-height: .99 }
+.edition { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(18px, 2vw, 36px) }
+.chapterTitle { margin-bottom: clamp(46px, 5vw, 98px) }
+.chapterTitle p { max-width: 39ch; margin-top: 30px; font-size: clamp(16px,1.22vw,21px); letter-spacing: -.015em }
 .spot {
   background-image: radial-gradient(310px circle at var(--sx,-999px) var(--sy,-999px),
-    color-mix(in srgb, var(--color-glow) 10%, transparent), transparent 76%);
+    color-mix(in srgb, var(--color-glow) 8%, transparent), transparent 76%);
 }
 
-/* Geometry studies */
-.disciplines {
+/* Practice */
+#practice {
+  background: radial-gradient(ellipse at 12% 72%,var(--color-wine),transparent 56%),var(--color-ink);
+}
+#practice .chapterBody {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: var(--hairline);
-  border-left: var(--hairline);
+  align-items: start;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1fr);
+  gap: 7vw;
+}
+#practice .chapterTitle {
+  position: sticky;
+  top: calc(var(--bar) + 7svh);
+  mix-blend-mode: screen;
+  margin: 0;
+}
+#practice h2 { font-size: clamp(52px,6.45vw,122px) }
+.knot {
+  width: min(100%, 50svh, 510px);
+  aspect-ratio: 1.24;
+  margin: 20px 0 0 -3%;
 }
 .cell {
-  position: relative;
-  padding: clamp(26px, 2.45vw, 44px);
-  border-right: var(--hairline);
-  border-bottom: var(--hairline);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 22px;
+  padding: clamp(28px,2.4vw,48px) 0;
+  border-top: var(--line);
 }
-.cell::after, .illustration::after {
-  content: '';
-  position: absolute;
-  height: 7px;
-  width: 7px;
-  bottom: -4px;
-  right: -4px;
-  rotate: 45deg;
-  background: var(--color-bronze);
-}
-.disciplineLabel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 38px }
-.figure { width: clamp(68px, 5.6vw, 105px); transition: rotate 1s cubic-bezier(.2,.7,.2,1) }
-.cell:hover .figure { rotate: 30deg }
-.cell h3 { font-size: clamp(28px, 2.37vw, 41px); line-height: 1.04 }
-.cell p { margin-top: 15px; font-size: clamp(14px, 1vw, 17px) }
+.cell:last-child { border-bottom: var(--line) }
+.disciplineLabel { grid-area: 1/2; font-size: 11px; letter-spacing: .08em }
+.cell h3 { font-size: clamp(27px,2.28vw,43px); letter-spacing: -.045em; transition: color .4s, translate .65s var(--ease) }
+.cell:hover h3 { color: var(--color-light); translate: 6px 0 }
+.cell p { grid-column: 1/-1; margin-top: 12px; max-width: 46ch; font-size: clamp(15px,1.1vw,19px) }
 
-/* Selected work */
-#work .chapterBody { padding-bottom: 36px }
-.project, .position, .skillLine { border-top: var(--hairline) }
-.project { padding: clamp(44px, 5vw, 86px) 0 }
-.projectFace, .case { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 7% }
-.project:nth-of-type(even) .illustration { order: 1 }
-.projectInfo h3 { font-size: clamp(43px, 4.65vw, 82px); margin: 0 0 22px }
-.projectInfo p { margin-bottom: 25px; max-width: 47ch; font-size: clamp(15px, 1.15vw, 19px) }
-.materials { display: flex; flex-wrap: wrap; gap: 9px 18px }
-.material {
-  font-size: clamp(11px, .82vw, 14px);
-  letter-spacing: .075em;
-  font-weight: 550;
-  text-transform: uppercase;
-  color: var(--color-glow);
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-}
-.material::before { content: ''; width: 4px; height: 4px; background: var(--color-bronze); rotate: 45deg }
-.projectInfo button {
+/* Each project is a full-width scene with space for its study below. */
+#work .chapterBody { padding: 0 }
+#work .chapterTitle { text-align: center; margin: 0; padding: clamp(74px,8vw,145px) var(--edge) }
+#work .chapterTitle .edition, #stack .edition, .contactIntro .edition { justify-content: center }
+.project { position: relative; isolation: isolate; overflow: clip; background: var(--color-ink) }
+.projectFace {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: min(80svh,60vw);
   display: flex;
   align-items: center;
+  padding: clamp(80px, 8vw, 160px) var(--inset);
+}
+.cover {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(65%, 50vw + 268px);
+  display: grid;
+  align-items: center;
+  mask-image: linear-gradient(90deg, transparent, black 35%),
+    linear-gradient(transparent, black 14%, black 79%, transparent);
+  mask-composite: intersect;
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.projectInfo { max-width: min(39vw, 660px) }
+.projectInfo .edition { font-size: clamp(11px,.88vw,14px); margin-bottom: 24px }
+.projectInfo h3 { font-size: clamp(52px, 5.85vw, 104px); font-weight: 500; line-height: .99 }
+.projectInfo p {
+  margin: 26px 0;
+  font-size: clamp(16px,1.26vw,22px);
+  max-width: 39ch;
+  letter-spacing: -.01em;
+}
+.materials { display: flex; gap: 8px; flex-wrap: wrap }
+.project .material {
+  border-radius: 100px;
+  padding: 5px 13px;
+  font-weight: 500;
+  font-size: clamp(12px,.9vw,15px);
+  border: var(--line);
+  color: var(--color-mute);
+  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+.projectInfo button {
+  display: inline-flex;
+  align-items: center;
   gap: 17px;
-  font-weight: 600;
-  color: var(--color-fg);
+  font-size: clamp(16px,1.2vw,21px);
+  font-weight: 500;
+  letter-spacing: -.018em;
+  color: var(--color-light);
   margin-top: 30px;
   padding-block: 8px;
-  transition: color .3s;
+  padding-right: 10px;
+  transition: color .4s;
 }
 .projectInfo button span {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--color-glow);
-  border: 1px solid var(--color-bronze);
+  width: 40px;
+  height: 40px;
+  color: var(--color-ink);
+  background: var(--color-glow);
   border-radius: 50%;
-  font: 22px/1 Arial;
-  transition: transform .45s, background .3s, color .3s;
+  font: 24px/1 Arial;
+  transition: transform .6s var(--ease), background .4s, color .4s;
 }
-.projectInfo button:hover { color: var(--color-glow) }
-.projectInfo button:hover span { background: var(--color-glow); color: var(--color-ink) }
+.projectInfo button:hover { color: var(--color-fg) }
+.projectInfo button:hover span { background: var(--color-fg); transform: scale(1.11) }
 .projectInfo button[aria-expanded=true] span { transform: rotate(135deg) }
-.illustration {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1.32;
-  border: var(--hairline);
-  background: radial-gradient(ellipse, var(--color-burgundy) -25%, var(--color-L2) 59%, var(--color-L1));
-}
-.illustration::before { background-size: 32px 32px; opacity: .44; mask-image: radial-gradient(black, transparent 90%) }
-.illustration svg {
-  width: 100%;
-  transform: perspective(950px) rotateY(var(--tilt,0deg)) rotateX(var(--pitch,0deg));
-  transition: transform .65s ease-out;
-}
-.glint { animation: shimmer 4s ease-in-out infinite alternate }
-@keyframes shimmer { from { opacity: .15 } to { opacity: 1 } }
-.orbit { animation: calibrate 120s linear infinite }
-.wave { animation: wave 4s ease-in-out infinite alternate }
-@keyframes wave { from { transform: scaleY(.5) } to { transform: scaleY(.91) } }
 
-/* Case studies and architecture */
-.faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.7,.2,1) }
+/* Case studies */
+.faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .68s var(--ease); padding-inline: var(--inset) }
 .faq-body.open { grid-template-rows: 1fr }
-.case { margin-top: clamp(36px, 4.8vw, 80px); align-items: start; padding-top: 32px; border-top: var(--hairline) }
+.faq-body > div { min-height: 0; opacity: 0; transition: opacity .27s }
+.faq-body.open > div { opacity: 1; transition-delay: .16s }
+.case {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  align-items: start;
+  gap: 6%;
+  padding: clamp(34px,4.6vw,82px) 0;
+  border-top: var(--line);
+}
 .case.research { display: block }
-.case.research p { max-width: 75ch }
-.case h4 { font: 500 clamp(31px, 2.6vw, 45px)/1.1 var(--font-display); color: var(--color-fg) }
-.case strong { display: block; margin: 24px 0 7px; color: var(--color-glow); font-weight: 600 }
+.case.research p { max-width: 72ch }
+.case h4 { font-size: clamp(30px,2.9vw,52px); letter-spacing: -.04em; line-height: 1.12 }
+.case strong { display: block; margin: 27px 0 9px; color: var(--color-glow); font-weight: 600 }
+.case .spot, .plate { border-radius: 18px; overflow: hidden }
+.node > span:last-child { border-radius: 9px }
 .flow { position: absolute; left: 11px; top: calc(50% + 12px); height: calc(100% - 24px); width: 1px; background: var(--color-line) }
-.plate { margin-top: 40px; background: var(--color-ink); border: var(--hairline) }
-.plate figcaption, .notes { padding: clamp(18px, 2.2vw, 40px) }
-.plate figcaption { color: var(--color-fg); font: 500 clamp(26px, 2.3vw, 40px)/1.1 var(--font-display) }
+.plate { margin-bottom: 72px; border: var(--line) }
+.plate figcaption, .notes { padding: clamp(20px,2.2vw,40px) }
+.plate figcaption { font: 500 clamp(26px,2.5vw,42px)/1.1 var(--font-display); letter-spacing: -.045em }
 .plate svg { width: 100%; display: block }
-.notes { display: grid; gap: 3vw; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: var(--hairline) }
-.notes h5 { margin-bottom: 10px; font-size: 17px; color: var(--color-glow) }
+.notes { display: grid; gap: 3vw; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: var(--line) }
+.notes h5 { margin-bottom: 10px; font-size: 19px; font-weight: 500; color: var(--color-glow) }
 
-/* Experience ledger and tools */
-.timeline, .skillLine:last-child { border-bottom: var(--hairline) }
-.position, .skillLine { display: grid; gap: 3vw; padding: clamp(32px, 3.2vw, 56px) 0 }
-.position { grid-template-columns: 1.1fr 1.6fr 2fr; position: relative }
-.position > div {
-  display: flex;
-  flex-direction: column;
-  padding: 3px 0 0 36px;
-  font-size: clamp(12px, .9vw, 16px);
-  line-height: 1.95;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .08em;
+/* Experience is the light chapter, using the original ivory and wine. */
+#experience {
+  background: var(--color-fg);
+  color: var(--color-ink);
+  --line: 1px solid color-mix(in srgb,var(--color-wine) 23%,transparent);
+}
+#experience .edition, .position > div, .position small { color: var(--color-burgundy) }
+#experience h2 { max-width: 12em; font-size: clamp(56px,6.8vw,118px) }
+.position {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1.9fr;
+  gap: 3.3vw;
+  border-top: var(--line);
+  padding-block: clamp(38px, 4vw, 80px);
+}
+.position:last-child { border-bottom: var(--line) }
+.position > div { font-size: clamp(14px,1.1vw,18px); font-weight: 500; font-variant-numeric: tabular-nums }
+.position > div span { display: block }
+.position h3 { font-size: clamp(30px,3vw,56px); font-weight: 500; letter-spacing: -.06em; position: relative }
+.position h3 svg { position: absolute; left: -.98em; top: .18em; width: .63em; height: auto; color: var(--color-burgundy); transition: rotate .85s var(--ease) }
+.position:hover h3 svg { rotate: 135deg }
+.position small { display: block; margin-top: 12px; font: 500 clamp(15px,1.2vw,20px)/1.4 var(--font-sans); letter-spacing: -.02em }
+.position p { color: var(--color-L2); font-size: clamp(15px,1.1vw,20px) }
+
+/* Stack */
+#stack { background: radial-gradient(ellipse at 50% 32%, var(--color-burgundy),var(--color-wine) 52%, var(--color-L2)) }
+#stack .chapterTitle { text-align: center }
+.skillLine { text-align: center; margin-top: clamp(36px,4.25vw,80px) }
+.skillLine h3 {
+  margin-bottom: 18px;
   color: var(--color-glow);
+  font: 500 clamp(12px,.92vw,16px)/1.45 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
-.position::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 8px;
-  width: 1px;
-  background: var(--color-line);
-}
-.position > div::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  margin-top: .55em;
-  width: 11px;
-  height: 11px;
-  rotate: 45deg;
-  border: 1px solid var(--color-glow);
-  background: var(--color-wine);
-  box-shadow: inset 0 0 0 2px var(--color-L1);
-}
-.position:first-child > div::before { background: var(--color-light) }
-.position h3, .skillLine h3 { font-size: clamp(32px, 2.85vw, 48px) }
-.position small { display: block; font: 500 15px/1.5 var(--font-sans); color: var(--color-mute); margin-top: 12px; letter-spacing: .015em }
-.position p { max-width: 52ch; font-size: clamp(15px, 1.06vw, 17px) }
-.skillLine { grid-template-columns: 34% 1fr; align-items: center }
-.skillLine .materials { gap: 14px 26px }
-.skillLine .material { color: var(--color-mute); font-size: clamp(13px, 1.14vw, 18px); text-transform: none; letter-spacing: .01em }
-.skillLine .material::before { border: 1px solid var(--color-glow); background: transparent; width: 6px; height: 6px }
-
-/* Contact */
-#contact { background: radial-gradient(ellipse 66% 45% at 75% 25%, var(--color-wine), transparent), var(--color-ink) }
-.invitation {
-  --owl: min(45vw, 720px);
+.skillLine .materials { align-items: center; justify-content: center; gap: 14px 0 }
+.skillLine .material {
   display: flex;
   align-items: center;
-  position: relative;
-  padding: 80px var(--edge);
-  min-height: calc(var(--owl) + 60px);
-  isolation: isolate;
-  overflow: clip;
+  font: 450 clamp(22px,2.15vw,37px)/1.1 var(--font-display);
+  letter-spacing: -.05em;
+  transition: color .28s, translate .4s var(--ease);
 }
-.portrait {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: min(73%, 50% + 390px);
-  translate: -72% -50%;
-  height: var(--owl);
-  width: auto;
-  max-width: none;
-  mask-image: linear-gradient(transparent, black 8%, black 79%, transparent),
-    radial-gradient(ellipse 31% 80% at 73% 50%, black 53%, transparent),
-    linear-gradient(90deg,black 90%,transparent);
-  mask-composite: intersect;
-}
-#contact::before {
+.skillLine .material:hover { color: var(--color-light); translate: 0 -3px }
+.skillLine .material + .material::before {
   content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background: radial-gradient(360px circle at var(--sx,-999px) var(--sy,-999px), color-mix(in srgb, var(--color-glow) 9%, transparent), transparent);
+  width: .4em;
+  height: .4em;
+  margin: 0 .58em;
+  background: var(--color-glow);
+  clip-path: polygon(50% 0%,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
 }
-.contactIntro { max-width: 50% }
-.contactIntro h2 { margin: 23px 0; font-size: min(7.7vw, 128px) }
-.contactIntro p { max-width: 38ch; font-size: clamp(16px, 1.2vw, 20px) }
-.contactIntro a { margin-top: 32px }
-.directory { padding: 0 var(--edge); color: var(--color-fg) }
-.signature {
-  display: flex;
-  justify-content: space-between;
-  color: color-mix(in srgb, var(--color-glow) 53%, transparent);
-  font: 500 min(9.2vw, 154px)/1.2 var(--font-display);
-  letter-spacing: -.02em;
-  user-select: none;
-}
-.signature span { white-space: pre; transition: color .45s, translate .45s }
-.signature span:hover { color: var(--color-light); translate: 0 -5% }
+
+/* Contact */
+.invitation { min-height: min(85svh, 990px); padding: clamp(100px,12vw,220px) var(--edge) }
+.invitation .silk { transform: scaleX(-1) }
+.contactIntro h2 { font-size: min(12.6vw,232px); letter-spacing: -.08em; margin-bottom: 24px }
+.contactIntro p { max-width: 24em }
+.contactIntro .btn { margin: 32px auto 0; width: fit-content }
+.directory { padding: 44px var(--inset) 0 }
+.signature { display: flex; align-items: center; gap: 10px; font: 550 28px/1.1 var(--font-display); letter-spacing: -.06em }
+.signature svg { width: 34px; height: auto; color: var(--color-glow) }
 .columns {
   display: grid;
-  grid-template-columns: 1.2fr 1.65fr .7fr .6fr;
+  grid-template-columns: 1fr 1.65fr .7fr .6fr;
   gap: 4vw;
-  padding: 66px 0;
-  margin-top: 36px;
-  border-top: var(--hairline);
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 2.25;
+  padding: 54px 0;
+  font-size: 16px;
+  line-height: 2.15;
 }
-.columns h3 { font-size: clamp(25px, 2.1vw, 38px); margin-bottom: 22px; color: var(--color-glow) }
+.columns p { color: var(--color-fg) }
+.columns h3 { font: 500 13px/1.4 var(--font-mono); letter-spacing: .09em; text-transform: uppercase; margin-bottom: 18px; color: var(--color-glow) }
 .columns a, .credits a { display: block; width: fit-content; transition: color .3s; overflow-wrap: anywhere }
-.columns a:hover, .credits a:hover, .columns button:hover { color: var(--color-glow); text-decoration: underline }
+.columns a:hover, .columns button:hover, .credits a:hover { color: var(--color-glow); text-decoration: underline }
 .columns > div > div { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
-.columns button { font: 600 11px/1.2 var(--font-sans); text-transform: uppercase; color: var(--color-glow); padding-block: 9px }
+.columns button { font: 500 12px/1.2 var(--font-sans); color: var(--color-glow); padding-block: 9px }
 .credits {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  padding: 30px 0;
-  font-size: 12px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  border-top: var(--hairline);
+  padding: 32px 0;
+  font-size: 14px;
+  border-top: var(--line);
   color: var(--color-mute);
 }
 
-@media (max-width: 1000px) {
-  .columns, .disciplines { grid-template-columns: 1fr 1fr }
-  .position { grid-template-columns: 1.15fr 1.4fr 2fr }
-  .projectFace, .case { gap: 5% }
+/* Reveals follow the viewport without hijacking its scroll position. */
+@media (prefers-reduced-motion: no-preference) {
+  .present:is(.chapterTitle,.cell,.position,.skillLine,.columns),
+  .contactIntro.present > *, .projectFace.present .projectInfo > * { animation: enter .86s var(--ease) backwards }
+  .projectFace.present .projectInfo > :nth-child(2), .contactIntro.present h2 { animation-delay: .055s }
+  .projectFace.present .projectInfo > :nth-child(3), .contactIntro.present p { animation-delay: .11s }
+  .projectFace.present .projectInfo > :nth-child(4), .contactIntro.present a { animation-delay: .165s }
+  .projectFace.present .projectInfo > :nth-child(5) { animation-delay: .22s }
+  .projectFace.present .cover { animation: develop 1.13s var(--ease) backwards }
+  @keyframes develop { from { opacity: .3; scale: 1.08 } }
+  @supports (animation-timeline: view()) {
+    .heroPanel { view-timeline-name: --hero }
+    .heroPanel .intro { animation: depart linear both; animation-timeline: --hero; animation-range: exit 0% exit 77% }
+    @keyframes depart { to { opacity: 0; transform: translateY(14svh) scale(.9) } }
+    .projectFace { view-timeline-name: --study }
+    .cover img { animation: drift linear both; animation-timeline: --study; animation-range: cover 0% cover 100% }
+    @keyframes drift { from { transform: translateY(-5%) scale(1.1) } to { transform: translateY(5%) scale(1.1) } }
+  }
+}
+
+@media (max-width: 1080px) {
+  #practice .chapterBody { gap: 5vw; grid-template-columns: .82fr 1fr }
+  .cell { column-gap: 12px }
+  .disciplineLabel { font-size: 10px }
+  .columns { grid-template-columns: 1fr 1fr }
+  .position { grid-template-columns: 1fr 1.55fr 1.6fr }
+  .projectInfo { max-width: 43vw }
 }
 @media (max-width: 899px) {
+  .knot { display:none }
+  #practice .chapterBody { display: block }
+  #practice .chapterTitle { position: relative; top: auto; margin-bottom: 50px }
+  .chapterTitle p { max-width: 48ch; margin-top: 22px }
+  .cell p { max-width: 56ch }
   .plate svg { max-width: 440px; margin: auto }
-  .notes { grid-template-columns: 1fr; gap: 22px }
-  .projectFace, .case { grid-template-columns: minmax(0, 1fr); gap: 34px }
-  .project:nth-of-type(even) .illustration { order: 0 }
-  .illustration { aspect-ratio: 1.5 }
-  .illustration svg { width: 92% }
-  .projectInfo h3 { margin-bottom: 17px; font-size: clamp(40px, 8vw, 58px) }
-  .projectInfo p { max-width: 60ch; margin-bottom: 19px }
-  .projectInfo button { margin-top: 19px }
-  .chapterTitle { flex-direction: column; align-items: start; gap: 19px }
-  .chapterTitle p { max-width: 56ch }
-  .position { grid-template-columns: 1fr 1.55fr; gap: 10px 24px }
+  .notes, .case { grid-template-columns: minmax(0,1fr); gap: 32px }
+  .projectFace { display: block; padding: 0 0 64px; min-height: 0 }
+  .cover { position: relative; width: 100%; mask-image: linear-gradient(transparent,black 13%,black 78%,transparent); aspect-ratio: 1.6 }
+  .projectInfo { position: relative; margin: -4vw var(--inset) 0; max-width: none }
+  .projectInfo h3 { font-size: clamp(44px,8vw,70px) }
+  .projectInfo p { max-width: 57ch; margin-block: 18px }
+  .projectInfo button { margin-top: 18px }
+  .projectInfo .edition { margin-bottom: 16px }
+  .position { grid-template-columns: 1fr 2fr; gap: 18px 34px }
   .position > div { grid-row: span 2 }
   .position small { margin-top: 6px }
-  .skillLine { grid-template-columns: 1fr; gap: 19px }
+  .skillLine .materials { gap: 14px 18px }
+  .skillLine .material + .material::before { display: none }
+  .skillLine .material { border-bottom: var(--line); padding-bottom: 4px }
 }
-@media (max-width: 700px) {
-  .invitation {
-    --owl: min(46svh, 94vw);
-    padding-block: calc(50px + var(--owl)) 42px;
-    justify-content: center;
-  }
-  .portrait { top: 42px; left: 50%; translate: -72% 0 }
-  .contactIntro { max-width: 100%; text-align: center }
-  .contactIntro .edition { justify-content: center }
-  .contactIntro .edition::after { display: none }
-  .contactIntro h2 { font-size: 15vw; margin-block: 15px }
-  .contactIntro p { font-size: 15px; text-wrap: balance }
-  .contactIntro .btn { margin: 26px auto 0 }
-  .columns { gap: 24px; padding: 32px 0 50px; margin-top: 26px }
-  .columns h3 { margin-bottom: 12px }
-  .credits { font-size: 10px }
-}
-@media (max-width: 600px) {
+@media (max-width: 620px) {
   .chapterBody { padding-block: 68px }
-  .chapterTitle { margin-bottom: 32px }
-  h2 { font-size: clamp(43px, 12.5vw, 60px) }
-  .edition { font-size: 10px; margin-bottom: 14px }
-  .disciplines { grid-template-columns: 1fr }
-  .cell { padding: 23px }
-  .disciplineLabel { margin-bottom: 21px }
-  .figure { width: 56px }
-  .cell h3 { font-size: 30px }
-  .cell p { margin-top: 10px }
-  .project { padding: 31px 0 }
-  .projectFace, .case { gap: 26px }
-  .case { margin-top: 25px; padding-top: 25px }
-  .case .spot { padding: 13px }
-  .case .spot > div { gap: 10px; font-size: 9px }
+  .chapterTitle { margin-bottom: 34px }
+  .edition { font-size: 11px; margin-bottom: 15px }
+  h2, #practice h2, #experience h2 { font-size: clamp(44px,12vw,64px) }
+  #work .chapterTitle { padding-block: 63px 36px }
+  .cell { display: flex; flex-direction: column; padding: 24px 0 }
+  .cell h3 { font-size: clamp(23px,6.2vw,32px) }
+  .cell p { font-size: 15px; margin-top: 9px }
+  .disciplineLabel { margin-bottom: 12px; font-size: 11px }
+  .projectInfo { margin-top: 0 }
+  .projectInfo h3 { font-size: clamp(36px, 10.6vw, 60px) }
+  .projectInfo button { font-size: 15px }
+  .cover { aspect-ratio: 1.45 }
+  .project .material { font-size: 11px; padding: 4px 10px }
+  .case .spot { padding: 14px }
+  .case .spot > div { gap: 13px; font-size: 9px }
   .node { gap: 10px }
-  .position { grid-template-columns: 1fr; gap: 15px; padding: 26px 0 26px 32px }
-  .position > div { padding: 0; grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; font-size: 11px }
-  .position p { font-size: 14px }
-  .skillLine .materials { gap: 10px 18px }
+  .position { display: flex; flex-direction: column; gap: 15px; padding-block: 28px }
+  .position > div { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; font-size: 13px }
+  .position h3 svg { display: none }
+  .skillLine .material { font-size: clamp(18px,5.1vw,27px) }
+  .skillLine h3 { font-size: 11px; margin-bottom: 14px }
+  .skillLine .materials { gap: 10px 15px }
+  .invitation { min-height: 70svh }
+  .contactIntro h2 { font-size: 14.5vw; margin-block: 18px }
+  .contactIntro .btn { margin-top: 26px }
+  .directory { padding-top: 20px }
+  .signature { font-size: 24px }
+  .columns { gap: 24px; padding: 36px 0 50px; font-size: 15px }
+  .columns h3 { margin-bottom: 9px }
   .columns > div:nth-child(-n+2) { grid-column: 1/-1 }
-  .columns > div > div { gap: 9px }
-  .columns { font-size: 13px }
-}
-@media (prefers-reduced-motion: reduce) {
-  .illustration svg, .signature span:hover { transform: none; translate: none }
+  .columns > div > div { gap: 7px }
+  .credits { font-size: 12px }
 }

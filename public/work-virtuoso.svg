@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 358" role="img" aria-labelledby="virtuoso-title" font-family="'Manrope Variable',Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 358" role="img" aria-labelledby="virtuoso-title" font-family="'DM Sans Variable',Arial,sans-serif">
     <title id="virtuoso-title">Virtuoso architecture</title>
     <desc>React Native — Mobile app (Prompts, music and lyrics), Social features (Posts, likes, comments, friends). Laravel API — Accounts (Authentication), Shared content (Posts and media files). Flask AI server — Text to music (MusicGen-Melody · LoRA), Lyric generation (GPT-2 · top-k 50), Genre classification (ResNet50 and SVM)</desc>
     <rect width="100%" height="100%" fill="#0d0608"/>
     <g transform="translate(24 52.5)">
-      <path d="M0 10L10 0H302L312 10V205L302 215H10L0 205Z" fill="#1b080e" stroke="#a67949"/>
+      <rect width="312" height="215" rx="15" fill="#1b080e" stroke="#dbb57c40"/>
       <path d="M-8 -14H8V14H-8ZM-3 10H3M-3 -10H3" transform="translate(33 35)" fill="none" stroke="#dbb57c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-      <text x="62" y="42" font-size="21" font-family="Marcellus,Georgia,serif" fill="#f3d9aa">React Native</text>
+      <text x="62" y="42" font-size="21" font-family="'Space Grotesk Variable',Arial,sans-serif" fill="#f3d9aa">React Native</text>
 
       <g transform="translate(14 72)">
         <rect width="284" height="56" fill="#650e27" stroke="#dbb57c"/>
         <path d="M12 28l4 -6 4 6 -4 6Z" fill="#f3d9aa"/>
-        <text x="30" y="23" font-size="16" fill="#fcf1df">Mobile app</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Mobile app</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Prompts, music and lyrics</text>
       </g>
       <g transform="translate(14 136)">
         <rect width="284" height="56" fill="#650e27" stroke="#dbb57c"/>
         <path d="M12 28l4 -6 4 6 -4 6Z" fill="#f3d9aa"/>
-        <text x="30" y="23" font-size="16" fill="#fcf1df">Social features</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Social features</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Posts, likes, comments, friends</text>
       </g>
       <g transform="translate(0 107.5)" fill="none" stroke="#dbb57c" stroke-width="1.5">
@@ -25,20 +25,20 @@
         <path d="M321 -5l-8 5 8 5"/>
       </g>
     </g><g transform="translate(384 52.5)">
-      <path d="M0 10L10 0H302L312 10V205L302 215H10L0 205Z" fill="#1b080e" stroke="#a67949"/>
+      <rect width="312" height="215" rx="15" fill="#1b080e" stroke="#dbb57c40"/>
       <path d="M-14 -12H14V-2H-14ZM-14 2H14V12H-14ZM-9 -7H-5M-9 7H-5" transform="translate(33 35)" fill="none" stroke="#dbb57c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-      <text x="62" y="42" font-size="21" font-family="Marcellus,Georgia,serif" fill="#f3d9aa">Laravel API</text>
+      <text x="62" y="42" font-size="21" font-family="'Space Grotesk Variable',Arial,sans-serif" fill="#f3d9aa">Laravel API</text>
 
       <g transform="translate(14 72)">
         <rect width="284" height="56" fill="#2b0b14" stroke="#dbb57c40"/>
 
-        <text x="30" y="23" font-size="16" fill="#fcf1df">Accounts</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Accounts</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Authentication</text>
       </g>
       <g transform="translate(14 136)">
         <rect width="284" height="56" fill="#2b0b14" stroke="#dbb57c40"/>
 
-        <text x="30" y="23" font-size="16" fill="#fcf1df">Shared content</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Shared content</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">Posts and media files</text>
       </g>
       <g transform="translate(0 107.5)" fill="none" stroke="#dbb57c" stroke-width="1.5">
@@ -47,26 +47,26 @@
         <path d="M321 -5l-8 5 8 5"/>
       </g>
     </g><g transform="translate(744 20.5)">
-      <path d="M0 10L10 0H302L312 10V269L302 279H10L0 269Z" fill="#1b080e" stroke="#a67949"/>
+      <rect width="312" height="279" rx="15" fill="#1b080e" stroke="#dbb57c40"/>
       <path d="M-14 -3V3M-7 -8V8M0 -15V15M7 -10V10M14 -4V4" transform="translate(33 35)" fill="none" stroke="#dbb57c" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-      <text x="62" y="42" font-size="21" font-family="Marcellus,Georgia,serif" fill="#f3d9aa">Flask AI server</text>
+      <text x="62" y="42" font-size="21" font-family="'Space Grotesk Variable',Arial,sans-serif" fill="#f3d9aa">Flask AI server</text>
 
       <g transform="translate(14 72)">
         <rect width="284" height="56" fill="#2b0b14" stroke="#dbb57c40"/>
 
-        <text x="30" y="23" font-size="16" fill="#fcf1df">Text to music</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Text to music</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">MusicGen-Melody · LoRA</text>
       </g>
       <g transform="translate(14 136)">
         <rect width="284" height="56" fill="#650e27" stroke="#dbb57c"/>
         <path d="M12 28l4 -6 4 6 -4 6Z" fill="#f3d9aa"/>
-        <text x="30" y="23" font-size="16" fill="#fcf1df">Lyric generation</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Lyric generation</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">GPT-2 · top-k 50</text>
       </g>
       <g transform="translate(14 200)">
         <rect width="284" height="56" fill="#2b0b14" stroke="#dbb57c40"/>
 
-        <text x="30" y="23" font-size="16" fill="#fcf1df">Genre classification</text>
+        <text x="30" y="23" font-size="16" font-weight="550" fill="#fcf1df">Genre classification</text>
         <text x="30" y="43" font-size="13" fill="#d5c4b2">ResNet50 and SVM</text>
       </g>
     </g>
